@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<title>Daily A-level Revision</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one narrow exam-paper column; header strip with date + streak, then numbered questions like a paper */
+:root{
+  --bg:#eef1f6; --paper:#ffffff; --ink:#1b2333; --muted:#5d6779; --line:#d6dce7;
+  --accent:#2448c9; --accent-soft:#e3e9ff; --good:#1f8a52; --good-soft:#dff3e8; --bad:#c0392b; --bad-soft:#fbe4e1; --warn-soft:#fff4d1; --warn-ink:#6b5200;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", system-ui, -apple-system, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#111520; --paper:#191f2d; --ink:#e7ebf3; --muted:#98a2b6; --line:#2c3446;
+  --accent:#8ea6ff; --accent-soft:#232d4d; --good:#5fd394; --good-soft:#18352a; --bad:#ff8a7a; --bad-soft:#3b1f1c; --warn-soft:#3a3118; --warn-ink:#f3d77a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#111520; --paper:#191f2d; --ink:#e7ebf3; --muted:#98a2b6; --line:#2c3446;
+  --accent:#8ea6ff; --accent-soft:#232d4d; --good:#5fd394; --good-soft:#18352a; --bad:#ff8a7a; --bad-soft:#3b1f1c; --warn-soft:#3a3118; --warn-ink:#f3d77a; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:720px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(1.7rem,5vw,2.3rem);line-height:1.1;margin:0;text-wrap:balance}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+header{display:flex;flex-direction:column;gap:6px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stat b{font-family:var(--f-display);font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.stat span{font-size:.8rem;color:var(--muted)}
+.strip{display:flex;gap:4px;flex-wrap:wrap}
+.strip i{width:14px;height:14px;border-radius:3px;background:var(--line);display:block}
+.strip i.done{background:var(--good)}
+.strip i.part{background:var(--accent)}
+.strip i.today{outline:2px solid var(--ink);outline-offset:1px}
+.account{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:.9rem}
+.account .who{min-width:0;overflow-wrap:anywhere}
+.account small{color:var(--muted)}
+.notice{background:var(--warn-soft);color:var(--warn-ink);border-radius:10px;padding:12px 14px;font-size:.9rem}
+.notice strong{font-weight:600}
+.panel{display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.88rem;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.daynav .date{font-family:var(--f-display);font-size:1.15rem;font-weight:500}
+.btn{font:inherit;font-size:.88rem;font-weight:500;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:7px 12px;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.paper-head{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 18px;border-bottom:1px solid var(--line);font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+ol.qs{list-style:none;margin:0;padding:0}
+.q{padding:18px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.q:last-child{border-bottom:0}
+.qn{font-family:var(--f-mono);font-weight:600;color:var(--muted);padding-top:1px}
+.qbody{min-width:0;display:flex;flex-direction:column;gap:10px}
+.qmeta{display:flex;justify-content:space-between;gap:10px;font-size:.78rem;color:var(--muted)}
+.qmeta .subj{font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.qmeta .marks{font-family:var(--f-mono)}
+.qtext{font-size:1rem;font-weight:500}
+.ans{background:var(--accent-soft);border-radius:8px;padding:10px 12px;font-size:.93rem}
+.ans .lbl{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn.got[aria-pressed="true"]{background:var(--good-soft);border-color:var(--good);color:var(--good)}
+.btn.miss[aria-pressed="true"]{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.q.is-got .qn{color:var(--good)} .q.is-miss .qn{color:var(--bad)}
+.summary{padding:14px 18px;border-top:1px solid var(--line);font-size:.9rem;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.summary b{font-family:var(--f-mono)}
+footer{font-size:.8rem;color:var(--muted)}
+@media (max-width:420px){.stat b{font-size:1.3rem}.q{padding:14px;gap:4px 10px}}
+@media (prefers-reduced-motion:no-preference){.btn,.chip{transition:background .15s,border-color .15s}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Beth's A-levels · daily practice</span>
+    <h1>Today's revision paper</h1>
+  </header>
+
+  <div class="account" id="account" hidden>
+    <div class="who" id="who">Sign in to save your progress across your phone and laptop.</div>
+    <div class="actions"><button class="btn primary" id="signin" type="button">Sign in with Google</button><button class="btn" id="signout" type="button" hidden>Sign out</button></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="streak">0</b><span>day streak</span></div>
+    <div class="stat"><b id="todayScore">0/0</b><span>marked right today</span></div>
+    <div class="stat"><b id="allTime">0</b><span>questions done</span></div>
+  </div>
+  <div class="panel">
+    <span class="eyebrow">Last 21 days</span>
+    <div class="strip" id="strip" aria-label="Days completed in the last three weeks"></div>
+  </div>
+
+  <div class="notice"><strong>Set for your courses:</strong> AQA Philosophy, AQA Physics (Astrophysics option) and Edexcel Maths (Pure, Statistics and Mechanics). Questions are written in the style of each spec, not copied from past papers. Use the subject buttons to focus on one subject.</div>
+
+  <div class="panel">
+    <span class="eyebrow">Your subjects</span>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div class="daynav">
+    <button class="btn" id="prev" type="button">← Previous day</button>
+    <span class="date" id="dateLabel"></span>
+    <button class="btn" id="next" type="button">Next day →</button>
+  </div>
+
+  <section class="paper" aria-labelledby="dateLabel">
+    <div class="paper-head"><span id="paperId"></span><span id="paperMarks"></span></div>
+    <ol class="qs" id="qs"></ol>
+    <div class="summary"><span>Try each one on paper first, then reveal and mark yourself.</span><span>Score <b id="paperScore">0/0</b></span></div>
+  </section>
+
+  <footer>A new set appears every day at midnight. Everyone gets the same set for a given date, so you can come back to a day and it will be identical. Your progress is saved in this browser only.</footer>
+</div>
+
+<script>
+// Each question: [question, mark scheme, marks, topic]
+const BANK = {
+  maths: {name:"Maths", board:"Edexcel", qs:[
+    ["Differentiate y = x³ sin x.","dy/dx = 3x² sin x + x³ cos x (product rule).",3,"Pure"],
+    ["Find ∫ 1/(2x + 1) dx.","½ ln|2x + 1| + c",2,"Pure"],
+    ["A geometric series has first term 12 and common ratio ⅓. Find its sum to infinity.","S∞ = a/(1 − r) = 12 ÷ ⅔ = 18",2,"Pure"],
+    ["Solve 2ˣ = 7, giving x to 3 significant figures.","x = ln 7 / ln 2 = 2.81",2,"Pure"],
+    ["Write 3 sin x + 4 cos x in the form R sin(x + α), with R > 0 and 0 < α < 90°.","R = √(3² + 4²) = 5. tan α = 4/3 so α = 53.1°. So 5 sin(x + 53.1°).",4,"Pure"],
+    ["Find the coefficient of x³ in the expansion of (1 + 2x)⁵.","⁵C₃ × 2³ = 10 × 8 = 80",2,"Pure"],
+    ["Differentiate y = ln(cos x).","dy/dx = −sin x / cos x = −tan x (chain rule).",2,"Pure"],
+    ["Find the coordinates of the stationary point of y = x² − 6x + 5 and state its nature.","dy/dx = 2x − 6 = 0 gives x = 3, y = −4. d²y/dx² = 2 > 0, so (3, −4) is a minimum.",3,"Pure"],
+    ["Find the equation of the tangent to y = x² + 1 at the point (2, 5).","Gradient = 2x = 4. y − 5 = 4(x − 2), so y = 4x − 3.",3,"Pure"],
+    ["Prove by contradiction that √2 is irrational.","Assume √2 = a/b with a, b integers with no common factor. Then a² = 2b², so a² is even, so a is even: a = 2k. Then 4k² = 2b², so b² = 2k² and b is even. Both even contradicts no common factor, so √2 is irrational.",4,"Pure"],
+    ["Find ∫ x eˣ dx.","Integration by parts with u = x, dv/dx = eˣ: x eˣ − ∫ eˣ dx = x eˣ − eˣ + c",3,"Pure"],
+    ["Express (3x + 5)/((x + 1)(x + 3)) in partial fractions.","A/(x + 1) + B/(x + 3). x = −1: 2 = 2A so A = 1. x = −3: −4 = −2B so B = 2. Answer 1/(x + 1) + 2/(x + 3).",3,"Pure"],
+    ["A curve has parametric equations x = t², y = 2t. Find dy/dx in terms of t.","dy/dx = (dy/dt)/(dx/dt) = 2/(2t) = 1/t",2,"Pure"],
+    ["Find the sum of the first 20 terms of the arithmetic series 3 + 7 + 11 + …","a = 3, d = 4. S₂₀ = 20/2 × (2×3 + 19×4) = 10 × 82 = 820",2,"Pure"],
+    ["Solve sin 2x = sin x for 0 ≤ x ≤ 360°.","2 sin x cos x − sin x = 0, so sin x (2 cos x − 1) = 0. sin x = 0 gives 0°, 180°, 360°. cos x = ½ gives 60°, 300°.",4,"Pure"],
+    ["Write down the Newton–Raphson formula.","xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)",1,"Pure"],
+    ["Find the magnitude of the vector 2i + 3j − 6k.","√(4 + 9 + 36) = √49 = 7",2,"Pure"],
+    ["X ~ B(10, 0.3). Find P(X = 2) to 4 decimal places.","¹⁰C₂ × 0.3² × 0.7⁸ = 45 × 0.09 × 0.05765 = 0.2335",2,"Statistics"],
+    ["X ~ N(50, 4²). Find P(X > 58).","z = (58 − 50)/4 = 2. P(Z > 2) = 1 − 0.9772 = 0.0228",2,"Statistics"],
+    ["You want to test whether a coin is biased towards heads. Write suitable hypotheses.","H₀: p = 0.5, H₁: p > 0.5, where p is the probability of getting a head. (One-tailed test.)",2,"Statistics"],
+    ["P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2. Find P(A | B) and say whether A and B are independent.","P(A | B) = 0.2/0.5 = 0.4. This equals P(A) (and P(A)P(B) = 0.2 = P(A ∩ B)), so A and B are independent.",3,"Statistics"],
+    ["Which two years of weather data does the Edexcel large data set cover?","1987 and 2015 (May to October), from UK and overseas weather stations.",1,"Statistics"],
+    ["A particle has initial velocity 4 m s⁻¹ and constant acceleration 2 m s⁻². Find its velocity and displacement after 3 s.","v = u + at = 4 + 6 = 10 m s⁻¹. s = ut + ½at² = 12 + 9 = 21 m.",3,"Mechanics"],
+    ["A 5 kg box on a horizontal floor is pulled by a horizontal 20 N force against a 5 N frictional force. Find its acceleration.","F = ma: 20 − 5 = 5a, so a = 3 m s⁻².",2,"Mechanics"],
+    ["A uniform rod of length 4 m and mass 10 kg rests horizontally on two supports at its ends. Find the reaction at each support. (g = 9.8 m s⁻²)","By symmetry each reaction is half the weight: 10 × 9.8 ÷ 2 = 49 N.",2,"Mechanics"],
+    ["A ball is thrown horizontally at 10 m s⁻¹ from a height of 4.9 m. How far does it travel horizontally before landing? (g = 9.8 m s⁻²)","Vertically: 4.9 = ½ × 9.8 × t², so t = 1 s. Horizontally: 10 × 1 = 10 m.",3,"Mechanics"],
+    ["Write the inequality linking friction F, the coefficient of friction μ and the normal reaction R. When does equality hold?","F ≤ μR. F = μR when friction is limiting, that is when the object is on the point of moving or is moving.",2,"Mechanics"]
+  ]},
+  physics: {name:"Physics", board:"AQA", qs:[
+    ["What is the quark composition of a proton and of a neutron?","Proton: uud. Neutron: udd.",2,"Particles"],
+    ["Calculate the energy of a photon of wavelength 500 nm. (h = 6.63 × 10⁻³⁴ J s, c = 3.00 × 10⁸ m s⁻¹)","E = hc/λ = (6.63 × 10⁻³⁴ × 3.00 × 10⁸) / (5.00 × 10⁻⁷) = 3.98 × 10⁻¹⁹ J",2,"Particles"],
+    ["What is meant by the work function of a metal?","The minimum energy needed to remove an electron from the surface of the metal.",1,"Particles"],
+    ["Explain how a stationary wave forms on a string.","Two progressive waves of the same frequency and amplitude travel in opposite directions (the wave reflects off the fixed end) and superpose. Where they always cancel there are nodes; where they reinforce most there are antinodes.",3,"Waves"],
+    ["Light passes from air into glass (n = 1.50) at 30° to the normal. Find the angle of refraction.","sin r = sin 30° / 1.50 = 0.333, so r = 19.5°",2,"Waves"],
+    ["A wave has frequency 50 Hz and wavelength 0.40 m. Find its speed.","v = fλ = 50 × 0.40 = 20 m s⁻¹",1,"Waves"],
+    ["A ball is dropped from rest from 20 m. How long does it take to hit the ground? (g = 9.81 m s⁻²)","s = ½gt², so t = √(2 × 20 / 9.81) = 2.0 s",2,"Mechanics"],
+    ["A 2.0 kg trolley at 3.0 m s⁻¹ hits a stationary 1.0 kg trolley and they stick together. Find their velocity.","Momentum is conserved: 2.0 × 3.0 = 3.0 × v, so v = 2.0 m s⁻¹",2,"Mechanics"],
+    ["State Newton's second law in terms of momentum.","The resultant force on an object equals its rate of change of momentum (F = Δ(mv)/Δt), in the same direction.",1,"Mechanics"],
+    ["Define the Young modulus.","Tensile stress ÷ tensile strain, within the limit of proportionality. Units Pa.",2,"Materials"],
+    ["Find the total resistance of a 6.0 Ω and a 3.0 Ω resistor in parallel.","1/R = 1/6 + 1/3 = 1/2, so R = 2.0 Ω",2,"Electricity"],
+    ["A cell has emf 1.5 V and internal resistance 0.50 Ω. It drives 0.60 A. Find the terminal pd.","V = ε − Ir = 1.5 − 0.60 × 0.50 = 1.2 V",2,"Electricity"],
+    ["A 0.50 kg mass moves in a circle of radius 2.0 m at 4.0 m s⁻¹. Find the centripetal force.","F = mv²/r = 0.50 × 16 / 2.0 = 4.0 N",2,"Further mechanics"],
+    ["State the defining equation of simple harmonic motion and the period of a mass on a spring.","a = −ω²x. T = 2π√(m/k).",2,"Further mechanics"],
+    ["Define specific latent heat.","The energy needed to change the state of 1 kg of a substance without a change in temperature.",1,"Thermal"],
+    ["State three assumptions of the kinetic theory model of an ideal gas.","Any three: molecules have negligible volume compared with the container; collisions are elastic; no intermolecular forces except during collisions; collisions take negligible time; large number of molecules moving randomly; Newton's laws apply.",3,"Thermal"],
+    ["Define gravitational field strength.","The force per unit mass on a small test mass placed in the field. g = F/m, units N kg⁻¹.",1,"Fields"],
+    ["What fraction of its initial charge remains on a discharging capacitor after one time constant?","1/e ≈ 0.37, so 37%. Time constant = RC.",2,"Fields"],
+    ["State Lenz's law.","The direction of an induced current is such that it opposes the change that produced it.",1,"Fields"],
+    ["A sample has a half-life of 5 days. What fraction remains after 15 days?","15 days is 3 half-lives, so (½)³ = ⅛.",1,"Nuclear"],
+    ["Give the angular magnification of an astronomical refracting telescope in normal adjustment.","M = fₒ / fₑ (focal length of objective ÷ focal length of eyepiece). The lenses are separated by fₒ + fₑ.",2,"Astrophysics"],
+    ["State the Rayleigh criterion and what it tells you about telescope design.","Two sources are just resolved if θ ≈ λ/D. A larger aperture D gives a smaller minimum angle, so better resolving power.",2,"Astrophysics"],
+    ["Give two advantages of a reflecting telescope over a refracting one.","No chromatic aberration; mirrors can be made much larger and supported from behind; a mirror is lighter than a lens of the same size; no light absorbed passing through glass.",2,"Astrophysics"],
+    ["Compare the quantum efficiency of a CCD with that of the human eye.","A CCD has a quantum efficiency of about 80% or more; the eye has about 1%.",2,"Astrophysics"],
+    ["Define a parsec.","The distance at which one astronomical unit subtends an angle of one arcsecond.",1,"Astrophysics"],
+    ["Define absolute magnitude and give the equation linking it to apparent magnitude.","The apparent magnitude a star would have at a distance of 10 parsecs. m − M = 5 log(d/10), with d in parsecs.",2,"Astrophysics"],
+    ["A star's peak emission wavelength is 500 nm. Estimate its surface temperature. (Wien's constant = 2.9 × 10⁻³ m K)","T = 2.9 × 10⁻³ / 5.0 × 10⁻⁷ = 5800 K",2,"Astrophysics"],
+    ["List the spectral classes in order of decreasing temperature.","O, B, A, F, G, K, M.",1,"Astrophysics"],
+    ["Why are hydrogen Balmer absorption lines strongest in class A stars?","Balmer lines need hydrogen atoms with electrons in the n = 2 level. At about 10 000 K many atoms are in n = 2. Cooler stars have too few excited; hotter stars have most hydrogen ionised.",3,"Astrophysics"],
+    ["Write the equation for the Schwarzschild radius.","Rₛ = 2GM/c²",1,"Astrophysics"],
+    ["What makes type Ia supernovae useful to astronomers?","They have a known, consistent peak absolute magnitude (about −19.3), so they act as standard candles to measure distances. Observations of them gave evidence that the universe's expansion is accelerating (dark energy).",2,"Astrophysics"],
+    ["State Hubble's law and how it gives an estimate of the age of the universe.","v = Hd. The age of the universe is roughly 1/H (with H in s⁻¹).",2,"Astrophysics"],
+    ["Give three pieces of evidence for the Big Bang.","Cosmological red shift of galaxies (the universe is expanding), cosmic microwave background radiation, and the relative abundance of hydrogen and helium.",3,"Astrophysics"],
+    ["Describe two methods used to detect exoplanets.","Radial velocity: the star wobbles, so its spectral lines are periodically Doppler shifted. Transit: the star's brightness dips slightly when the planet passes in front of it.",4,"Astrophysics"]
+  ]},
+  philosophy: {name:"Philosophy", board:"AQA", qs:[
+    ["What is direct realism?","The view that the immediate objects of perception are mind-independent physical objects and their properties. We perceive them directly, not through mental intermediaries like sense-data.",3,"Epistemology"],
+    ["Explain the argument from illusion against direct realism.","A straight stick looks bent in water, so in perception something appears bent. The stick is not bent. So what we immediately perceive is not the physical object but a mind-dependent sense-datum. So direct realism is false.",5,"Epistemology"],
+    ["Explain Berkeley's idealism.","Physical objects are nothing more than collections of ideas: to be is to be perceived (esse est percipi). Objects continue to exist when we aren't perceiving them because God perceives them.",5,"Epistemology"],
+    ["State the tripartite definition of knowledge.","S knows that p if and only if: p is true, S believes that p, and S is justified in believing that p.",3,"Epistemology"],
+    ["Explain how Gettier cases challenge the tripartite definition.","Gettier describes cases (e.g. Smith believes 'the man who gets the job has ten coins in his pocket' because of evidence about Jones, but Smith gets the job and happens to have ten coins) where someone has a justified true belief only by luck. We wouldn't call it knowledge, so justified true belief is not sufficient for knowledge.",5,"Epistemology"],
+    ["What is Hume's fork?","All knowledge is either about relations of ideas (a priori, analytic, necessary, e.g. maths) or matters of fact (a posteriori, synthetic, contingent, known by experience).",3,"Epistemology"],
+    ["Explain Locke's claim that the mind is a tabula rasa.","At birth the mind is a blank slate with no innate ideas. All concepts come from experience: simple ideas from sensation and reflection, which the mind then combines into complex ideas.",5,"Epistemology"],
+    ["Outline Descartes' three waves of doubt.","1. The senses sometimes deceive us (illusion). 2. We cannot tell for certain that we are not dreaming. 3. An evil demon could be deceiving us even about maths and logic.",5,"Epistemology"],
+    ["What is the difference between act and rule utilitarianism?","Act: an action is right if it maximises utility in that particular situation. Rule: an action is right if it follows a rule which, if generally followed, would maximise utility.",3,"Moral philosophy"],
+    ["Name four factors in Bentham's hedonic calculus.","Any four of: intensity, duration, certainty, propinquity (nearness), fecundity, purity, extent.",4,"Moral philosophy"],
+    ["State Kant's first formulation of the categorical imperative.","Act only according to that maxim through which you can at the same time will that it should become a universal law.",3,"Moral philosophy"],
+    ["Explain the difference between a contradiction in conception and a contradiction in will.","Contradiction in conception: the universalised maxim is logically impossible (e.g. lying promises, as promising would no longer exist), giving a perfect duty. Contradiction in will: the universalised maxim is possible but no rational agent could will it (e.g. never helping others), giving an imperfect duty.",5,"Moral philosophy"],
+    ["Explain Aristotle's doctrine of the mean.","A virtue is a disposition that lies at a mean between two vices, one of excess and one of deficiency. Courage is the mean between rashness and cowardice. The mean is relative to the person and situation, and found through practical wisdom (phronesis).",5,"Moral philosophy"],
+    ["What is emotivism?","A non-cognitivist view (Ayer, Stevenson) that moral judgements are not truth-apt. They express the speaker's feelings of approval or disapproval and try to influence others ('boo' and 'hurrah').",3,"Moral philosophy"],
+    ["Explain Mackie's argument from queerness.","Metaphysical: objective moral values would be utterly unlike anything else in the universe, intrinsically action-guiding. Epistemological: we would need a strange special faculty to know them. So it's more reasonable to deny they exist (error theory).",5,"Moral philosophy"],
+    ["Outline Anselm's ontological argument.","God is that than which nothing greater can be conceived. God exists in the understanding. It is greater to exist in reality than only in the understanding. So if God existed only in the understanding, we could conceive of something greater. So God exists in reality.",5,"God"],
+    ["Explain Gaunilo's objection to Anselm.","A parody: imagine the island than which no greater can be conceived. By the same reasoning it must exist, which is absurd. So the form of Anselm's argument must be flawed.",5,"God"],
+    ["Outline Paley's design argument.","If we found a watch on a heath, its parts working together for a purpose would show it had a designer. Natural things such as the eye show the same complex, purposeful order. So they too must have a designer, God.",5,"God"],
+    ["State the logical problem of evil.","An omnipotent, omniscient and omnibenevolent God would prevent evil. Evil exists. So a God with all three properties cannot exist: the claims are logically inconsistent.",3,"God"],
+    ["What is Ayer's verification principle?","A statement is meaningful only if it is analytic or empirically verifiable (in principle, in the weak sense). So religious claims like 'God exists' are meaningless.",3,"God"],
+    ["Outline Descartes' conceivability argument for substance dualism.","I can clearly and distinctly conceive of my mind existing without my body. Whatever I can clearly and distinctly conceive is possible (God could make it so). So it is possible for my mind to exist without my body, so mind and body are distinct substances.",5,"Mind"],
+    ["What is philosophical behaviourism?","The view that statements about mental states can be analysed into statements about behaviour and dispositions to behave. Hard behaviourism (Hempel) says they translate into physical statements; soft behaviourism (Ryle) talks of dispositions.",3,"Mind"],
+    ["What is functionalism?","Mental states are defined by their function: their causal role between sensory inputs, behavioural outputs and other mental states. So they can be multiply realised in different physical systems.",3,"Mind"],
+    ["Explain Jackson's knowledge argument (Mary's room).","Mary knows every physical fact about colour vision but has lived in a black and white room. When she first sees red she learns something new: what it is like. So not all facts are physical facts, and physicalism is false.",5,"Mind"],
+    ["What is mind–brain type identity theory, and give one objection.","Mental state types are identical to brain state types (e.g. pain is C-fibre firing), an a posteriori identity. Objection: multiple realisability, since creatures with different brains (e.g. an octopus) can feel pain.",5,"Mind"]
+  ]}
+};
+const PER_SUBJECT = 3;
+const ORDER = Object.keys(BANK);
+
+function store(k,v){try{if(v===undefined){const s=localStorage.getItem(k);return s?JSON.parse(s):null}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+let state = store("rev.state.v2") || {subjects:ORDER.slice(), marks:{}};
+if(!Array.isArray(state.subjects)||!state.subjects.length) state.subjects=ORDER.slice();
+state.marks = state.marks || {};
+function save(){store("rev.state.v2",state);if(window.cloudSave)cloudSave()}
+
+function dayNum(d){return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)}
+function dateOf(n){const d=new Date(n*86400000);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())}
+function key(n){const d=dateOf(n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+const TODAY = dayNum(new Date());
+let view = TODAY;
+
+function rng(seed){let s=0;for(const c of seed)s=(s*31+c.charCodeAt(0))>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const PERMS={};
+function perm(sub){if(PERMS[sub])return PERMS[sub];const r=rng("perm-"+sub),a=BANK[sub].qs.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return PERMS[sub]=a}
+// Walks through each subject's bank in a fixed shuffled order, so nothing repeats until the bank is used up.
+function setFor(n){const out=[];for(const sub of ORDER){if(!state.subjects.includes(sub))continue;const p=perm(sub),len=p.length;for(let j=0;j<PER_SUBJECT;j++){const idx=p[((n*PER_SUBJECT+j)%len+len)%len];out.push({sub,idx,id:sub+":"+idx})}}return out}
+
+function dayStatus(n){const m=state.marks[key(n)];if(!m)return"none";const set=setFor(n);const done=set.filter(q=>m[q.id]).length;if(!done)return"none";return done>=set.length?"done":"part"}
+function streak(){let s=0,n=TODAY;if(dayStatus(n)!=="done")n--;while(dayStatus(n)==="done"){s++;n--}return s}
+
+const $=id=>document.getElementById(id);
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderChips(){$("chips").innerHTML=ORDER.map(s=>`<button type="button" class="chip" id="chip-${s}" data-s="${s}" aria-pressed="${state.subjects.includes(s)}">${BANK[s].board} ${BANK[s].name}</button>`).join("")}
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const s=b.dataset.s;const on=state.subjects.includes(s);if(on&&state.subjects.length===1)return;state.subjects=on?state.subjects.filter(x=>x!==s):ORDER.filter(x=>x===s||state.subjects.includes(x));save();renderChips();render()});
+
+const revealed=new Set();
+function render(){
+  const set=setFor(view),k=key(view),m=state.marks[k]||{};
+  const d=dateOf(view);
+  $("dateLabel").textContent=view===TODAY?"Today, "+d.toLocaleDateString("en-GB",{day:"numeric",month:"long"}):d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"});
+  $("next").disabled=view>=TODAY;
+  $("paperId").textContent="Paper "+k;
+  const total=set.reduce((a,q)=>a+BANK[q.sub].qs[q.idx][2],0);
+  $("paperMarks").textContent=set.length+" questions · "+total+" marks";
+  $("qs").innerHTML=set.map((q,i)=>{const [txt,ans,mk,topic]=BANK[q.sub].qs[q.idx];const mark=m[q.id];const open=revealed.has(k+q.id)||!!mark;
+    return `<li class="q ${mark==="got"?"is-got":mark==="miss"?"is-miss":""}"><span class="qn">${i+1}</span><div class="qbody">
+      <div class="qmeta"><span class="subj">${BANK[q.sub].name} · ${topic}</span><span class="marks">[${mk} mark${mk>1?"s":""}]</span></div>
+      <div class="qtext">${esc(txt)}</div>
+      ${open?`<div class="ans"><span class="lbl">Mark scheme</span>${esc(ans)}</div>
+        <div class="actions"><button type="button" class="btn got" data-id="${q.id}" data-v="got" aria-pressed="${mark==="got"}">✓ Got it</button><button type="button" class="btn miss" data-id="${q.id}" data-v="miss" aria-pressed="${mark==="miss"}">✗ Missed it</button></div>`
+      :`<div class="actions"><button type="button" class="btn primary" data-reveal="${q.id}">Show answer</button></div>`}
+    </div></li>`}).join("");
+  const got=set.filter(q=>m[q.id]==="got").length,done=set.filter(q=>m[q.id]).length;
+  $("paperScore").textContent=got+"/"+set.length+(done<set.length?" ("+done+" marked)":"");
+  const tm=state.marks[key(TODAY)]||{},tset=setFor(TODAY);
+  $("todayScore").textContent=tset.filter(q=>tm[q.id]==="got").length+"/"+tset.length;
+  $("streak").textContent=streak();
+  $("allTime").textContent=Object.values(state.marks).reduce((a,o)=>a+Object.keys(o).length,0);
+  let strip="";for(let n=TODAY-20;n<=TODAY;n++){const st=dayStatus(n);strip+=`<i class="${st==="none"?"":st}${n===TODAY?" today":""}" title="${key(n)}"></i>`}
+  $("strip").innerHTML=strip;
+}
+$("qs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=key(view);
+  if(b.dataset.reveal){revealed.add(k+b.dataset.reveal);render();return}
+  if(b.dataset.id){state.marks[k]=state.marks[k]||{};const cur=state.marks[k][b.dataset.id];if(cur===b.dataset.v)delete state.marks[k][b.dataset.id];else state.marks[k][b.dataset.id]=b.dataset.v;save();render()}});
+$("prev").addEventListener("click",()=>{view--;render()});
+$("next").addEventListener("click",()=>{if(view<TODAY){view++;render()}});
+renderChips();render();
+
+// ---- Accounts (Firebase). Paste the firebaseConfig from the Firebase console here to turn sign-in on.
+const FIREBASE_CONFIG = null;
+const FB_VER = "10.12.2";
+function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s)})}
+async function startAccounts(){
+  if(!FIREBASE_CONFIG) return;
+  const base="https://cdn.jsdelivr.net/npm/firebase@"+FB_VER+"/";
+  try{await loadScript(base+"firebase-app-compat.js");await Promise.all([loadScript(base+"firebase-auth-compat.js"),loadScript(base+"firebase-firestore-compat.js")])}
+  catch(e){return}
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth=firebase.auth(), db=firebase.firestore();
+  const box=$("account"), who=$("who"), inBtn=$("signin"), outBtn=$("signout");
+  box.hidden=false;
+  let ref=null, timer=null;
+  window.cloudSave=()=>{if(!ref)return;clearTimeout(timer);timer=setTimeout(()=>ref.set({subjects:state.subjects,marks:state.marks,updated:Date.now()}).catch(()=>{}),600)};
+  inBtn.onclick=()=>{const prov=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(prov).catch(err=>{if(err&&err.code==="auth/popup-blocked")auth.signInWithRedirect(prov);else who.textContent="Sign-in didn't finish. Please try again."})};
+  outBtn.onclick=()=>auth.signOut();
+  auth.onAuthStateChanged(async user=>{
+    inBtn.hidden=!!user; outBtn.hidden=!user;
+    if(!user){ref=null;who.textContent="Sign in to save your progress across your phone and laptop.";return}
+    who.innerHTML="Signed in as <b>"+esc(user.displayName||user.email||"you")+"</b> <small>· progress syncs automatically</small>";
+    ref=db.collection("users").doc(user.uid);
+    try{
+      const snap=await ref.get(), remote=snap.exists?snap.data():null;
+      if(remote){
+        // Combine both: keep every day marked on either device; this device wins if both marked the same question.
+        const merged=remote.marks||{};
+        for(const d in state.marks){merged[d]=Object.assign({},merged[d]||{},state.marks[d])}
+        state.marks=merged;
+        if(Array.isArray(remote.subjects)&&remote.subjects.length&&!store("rev.state.v2")) state.subjects=remote.subjects;
+      }
+      save(); renderChips(); render();
+    }catch(e){who.textContent="Signed in, but your saved progress couldn't load. Check your connection and refresh."}
+  });
+}
+startAccounts();
+</script>
+
+</body>
+</html>
