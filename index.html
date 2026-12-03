@@ -542,6 +542,19 @@ showTab(location.hash.slice(1));
 
 renderChips();render();
 
+// ---- Import marks from a tutoring session with Claude: #add=<url-encoded JSON {id,d,r:[[sub,topic,score,max],...]}>
+function importMarks(){const h=location.hash;if(!h.startsWith("#add="))return;let msg;
+  try{const p=JSON.parse(decodeURIComponent(h.slice(5)));const d=/^\d{4}-\d\d-\d\d$/.test(p.d)?p.d:key(TODAY),k=d+"~tutor";let n=0,skip=0;
+    state.marks[k]=state.marks[k]||{};
+    (p.r||[]).forEach((x,i)=>{const [sub,t,sc,m]=x;if(!BANK[sub]||!topicsOf(sub).some(o=>o.t===t)||!(m>0)){skip++;return}
+      state.marks[k]["claude:"+String(p.id||"x").slice(0,40)+":"+i]={s:Math.max(0,Math.min(m,+sc||0)),m:+m,t,sub,tutor:1};n++});
+    save();msg=`Saved ${n} mark${n===1?"":"s"} from your tutoring session.`+(skip?` ${skip} couldn't be matched to a topic.`:"")+" Your ratings below are updated.";
+  }catch(e){msg="That marks link didn't work. Ask Claude for a new one."}
+  history.replaceState(null,"",location.pathname+location.search+"#progress");showTab("progress");
+  const b=document.createElement("p");b.className="focus";b.style.cssText="margin:0;background:var(--good-soft)";b.textContent=msg;$("view-progress").prepend(b);
+}
+importMarks();window.addEventListener("hashchange",importMarks);
+
 
 </script>
 <script type="module">
