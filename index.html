@@ -97,6 +97,26 @@ footer{font-size:.8rem;color:var(--muted)}
 .focus{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
 .focus ol{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px}
 .key{display:flex;gap:12px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.tutor-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tutor-top select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);min-width:0;flex:1 1 220px;max-width:100%}
+.chat{background:var(--paper);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:320px}
+.chat-head{padding:12px 16px;border-bottom:1px solid var(--line);font-family:var(--f-display);font-weight:500}
+.log{flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:12px;max-height:60vh;overflow-y:auto}
+.msg{max-width:88%;padding:10px 12px;border-radius:12px;font-size:.94rem;min-width:0;overflow-wrap:anywhere}
+.msg p{margin:0 0 6px}.msg p:last-child{margin:0}.msg ul,.msg ol{margin:4px 0;padding-left:1.2em}
+.msg.me{align-self:flex-end;background:var(--accent);color:var(--paper)}
+.msg.bot{align-self:flex-start;background:var(--accent-soft)}
+.msg img{max-width:220px;border-radius:8px;display:block;margin-bottom:6px}
+.markline{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:.85rem;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.typing{color:var(--muted)}
+.compose{border-top:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:8px}
+.compose-row{display:flex;gap:8px;align-items:flex-end}
+.compose textarea{font:inherit;flex:1;min-width:0;resize:vertical;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.compose textarea:focus-visible,.tutor-top select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.photo{position:relative}.photo input{position:absolute;opacity:0;width:1px;height:1px}
+.photo label{display:inline-block;cursor:pointer}
+.photo input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.preview{display:flex;gap:10px;align-items:center}.preview img{max-height:80px;border-radius:6px}
 @media (max-width:420px){.stat b{font-size:1.3rem}.q{padding:14px;gap:4px 10px}}
 @media (prefers-reduced-motion:no-preference){.btn,.chip{transition:background .15s,border-color .15s}}
 </style>
@@ -111,7 +131,7 @@ footer{font-size:.8rem;color:var(--muted)}
   </header>
 
   <div class="account" id="account" hidden>
-    <div class="who" id="who">Sign in to save your progress across your phone and laptop.</div>
+    <div class="who" id="who">Sign in to save your progress across your phone and laptop, and to use the tutor.</div>
     <div class="actions"><button class="btn primary" id="signin" type="button">Sign in with Google</button><button class="btn" id="signout" type="button" hidden>Sign out</button></div>
   </div>
   <div class="stats">
@@ -127,6 +147,7 @@ footer{font-size:.8rem;color:var(--muted)}
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-today" aria-controls="view-today" type="button">Today's paper</button>
     <button class="tab" role="tab" id="tab-progress" aria-controls="view-progress" type="button">Progress</button>
+    <button class="tab" role="tab" id="tab-tutor" aria-controls="view-tutor" type="button">Tutor</button>
   </div>
 
   <section id="view-today" role="tabpanel" aria-labelledby="tab-today" class="panel" style="gap:20px">
@@ -153,6 +174,36 @@ footer{font-size:.8rem;color:var(--muted)}
     <div class="key"><span><span class="pill g">Green</span> 70% or more</span><span><span class="pill a">Amber</span> 40–69%</span><span><span class="pill r">Red</span> under 40%</span><span><span class="pill n">Not tried</span></span></div>
     <div id="rag" class="panel" style="gap:24px"></div>
     <p class="daytype" style="margin:0">Ratings use your last 6 marked questions in each topic, so they move up as you improve.</p>
+  </section>
+
+
+  <section id="view-tutor" role="tabpanel" aria-labelledby="tab-tutor" class="panel" style="gap:16px" hidden>
+    <p class="notice" id="tutorGate">Loading the tutor…</p>
+    <div id="tutorMain" class="panel" style="gap:14px" hidden>
+      <p style="margin:0">Pick a topic. The tutor teaches it in short steps, then sets exam-style questions and marks your answers. Every mark it gives moves that topic's rating on the Progress tab.</p>
+      <div class="tutor-top">
+        <label for="tTopic" class="eyebrow" style="width:100%">Topic</label>
+        <select id="tTopic"></select>
+        <button class="btn primary" id="tStart" type="button">Teach me</button>
+        <button class="btn" id="tQuiz" type="button">Just quiz me</button>
+      </div>
+      <div class="chat">
+        <div class="chat-head" id="tTitle">No lesson started yet</div>
+        <div class="log" id="tLog" aria-live="polite"></div>
+        <form class="compose" id="tForm">
+          <div class="preview" id="tPreview" hidden></div>
+          <div class="compose-row">
+            <label for="tInput" class="eyebrow" style="position:absolute;left:-9999px">Your answer</label>
+            <textarea id="tInput" rows="2" placeholder="Type your answer or a question…"></textarea>
+          </div>
+          <div class="compose-row" style="justify-content:space-between">
+            <span class="photo"><input type="file" id="tFile" accept="image/*"><label for="tFile" class="btn">Add photo of working</label></span>
+            <button class="btn primary" id="tSend" type="submit">Send</button>
+          </div>
+        </form>
+      </div>
+      <p class="daytype" style="margin:0">The tutor is an AI (Google Gemini) and can make mistakes, so check anything that looks wrong against your notes.</p>
+    </div>
   </section>
 
   <footer>A new set appears every day at midnight. Everyone gets the same set for a given date, so you can come back to a day and it will be identical. Sign in to keep your progress on every device.</footer>
@@ -435,6 +486,7 @@ function render(){
   let strip="";for(let n=TODAY-20;n<=TODAY;n++){const st=dayStatus(n);strip+=`<i class="${st==="none"?"":st}${n===TODAY?" today":""}" title="${key(n)}"></i>`}
   $("strip").innerHTML=strip;
   renderProgress();
+  if(window.fillTopics)window.fillTopics();
 }
 $("qs").addEventListener("click",e=>{const b=e.target.closest("button[data-reveal]");if(!b)return;revealed.add(key(view)+b.dataset.reveal);render();
   const inp=document.getElementById("m-"+b.dataset.reveal);if(inp)inp.focus()});
@@ -448,6 +500,9 @@ $("prev").addEventListener("click",()=>{view--;render()});
 $("next").addEventListener("click",()=>{if(view<TODAY){view++;render()}});
 
 // ---- Progress (RAG)
+function nextTopics(weak){if(!weak){const st=topicStats();weak=[];for(const sub of ORDER)for(const {t} of topicsOf(sub)){const x=st[sub+"|"+t];weak.push({sub,t,b:x?band(x.r):"n",r:x?x.r:null})}}
+  const order={r:0,a:1,n:2,g:3};
+  return weak.filter(w=>w.b!=="g"&&state.subjects.includes(w.sub)).sort((a,b)=>order[a.b]-order[b.b]||(a.r??1)-(b.r??1)).slice(0,3)}
 function topicStats(){const by={};
   const days=Object.keys(state.marks).sort();
   for(const d of days){const m=state.marks[d];for(const id in m){const e=m[id];if(!e||!e.t||!e.m)continue;
@@ -471,25 +526,27 @@ function renderProgress(){
     html+=`<div class="rag-sub"><h2>${BANK[sub].board} ${BANK[sub].name}</h2>${inner}</div>`;
   }
   $("rag").innerHTML=html;
-  const order={r:0,a:1,n:2,g:3};
-  const pick=weak.filter(w=>w.b!=="g"&&state.subjects.includes(w.sub)).sort((a,b)=>order[a.b]-order[b.b]||(a.r??1)-(b.r??1)).slice(0,3);
+  const pick=nextTopics(weak);
   const any=weak.some(w=>w.b!=="n");
   $("focus").innerHTML=`<span class="eyebrow">Work on next</span>`+(!any?`<p style="margin:0">Mark a few questions on Today's paper and your weakest topics will show up here.</p>`:
     pick.length?`<ol>${pick.map(w=>`<li><b>${esc(w.t)}</b> <span class="daytype">(${BANK[w.sub].name}) · ${w.b==="n"?"not tried yet":Math.round(100*w.r)+"%"}</span></li>`).join("")}</ol>`:`<p style="margin:0">Everything you've tried is green. Nice work.</p>`);
 }
 
 // ---- Tabs
-function showTab(name){const prog=name==="progress";
-  $("view-today").hidden=prog;$("view-progress").hidden=!prog;
-  $("tab-today").setAttribute("aria-selected",String(!prog));$("tab-progress").setAttribute("aria-selected",String(prog));
-  document.querySelector("h1").textContent=prog?"Your topic ratings":"Today's revision paper"}
-$("tab-today").onclick=()=>{location.hash="today"};$("tab-progress").onclick=()=>{location.hash="progress"};
+function showTab(name){const tabs=["today","progress","tutor"];if(!tabs.includes(name))name="today";
+  for(const t of tabs){$("view-"+t).hidden=t!==name;$("tab-"+t).setAttribute("aria-selected",String(t===name))}
+  document.querySelector("h1").textContent=({today:"Today's revision paper",progress:"Your topic ratings",tutor:"Revise with the tutor"})[name]}
+for(const t of ["today","progress","tutor"])$("tab-"+t).onclick=()=>{location.hash=t};
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1));
 
 renderChips();render();
 
-// ---- Accounts (Firebase). Paste the firebaseConfig from the Firebase console here to turn sign-in on.
+
+</script>
+<script type="module">
+// ---- Accounts, progress sync and the AI tutor (Firebase, Gemini Developer API via Firebase AI Logic)
+const FB = "https://www.gstatic.com/firebasejs/13.3.0/";
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyC_Z0nXzGtpkpxoSQC5V816eUPCVCTul9M",
   authDomain: "revision-56759.firebaseapp.com",
@@ -498,42 +555,134 @@ const FIREBASE_CONFIG = {
   messagingSenderId: "277011222884",
   appId: "1:277011222884:web:c57adf33cda1fca55eaa71"
 };
-const FB_VER = "10.12.2";
-function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s)})}
-async function startAccounts(){
-  if(!FIREBASE_CONFIG) return;
-  const base="https://cdn.jsdelivr.net/npm/firebase@"+FB_VER+"/";
-  try{await loadScript(base+"firebase-app-compat.js");await Promise.all([loadScript(base+"firebase-auth-compat.js"),loadScript(base+"firebase-firestore-compat.js")])}
-  catch(e){return}
-  firebase.initializeApp(FIREBASE_CONFIG);
-  const auth=firebase.auth(), db=firebase.firestore();
-  const box=$("account"), who=$("who"), inBtn=$("signin"), outBtn=$("signout");
-  box.hidden=false;
-  let ref=null, timer=null;
-  window.cloudSave=()=>{if(!ref)return;clearTimeout(timer);timer=setTimeout(()=>ref.set({subjects:state.subjects,marks:state.marks,updated:Date.now()}).catch(()=>{}),600)};
-  inBtn.onclick=()=>{const prov=new firebase.auth.GoogleAuthProvider();auth.signInWithPopup(prov).catch(err=>{if(err&&err.code==="auth/popup-blocked")auth.signInWithRedirect(prov);else who.textContent="Sign-in didn't finish. Please try again."})};
-  outBtn.onclick=()=>auth.signOut();
-  auth.onAuthStateChanged(async user=>{
-    inBtn.hidden=!!user; outBtn.hidden=!user;
-    if(!user){ref=null;who.textContent="Sign in to save your progress across your phone and laptop.";return}
-    who.innerHTML="Signed in as <b>"+esc(user.displayName||user.email||"you")+"</b> <small>· progress syncs automatically</small>";
-    ref=db.collection("users").doc(user.uid);
-    try{
-      const snap=await ref.get(), remote=snap.exists?snap.data():null;
-      if(remote){
-        // Combine both: keep every day marked on either device; this device wins if both marked the same question.
-        const merged=remote.marks||{};
-        for(const d in state.marks){merged[d]=Object.assign({},merged[d]||{},state.marks[d])}
-        state.marks=merged;
-        migrate();
-        if(Array.isArray(remote.subjects)&&remote.subjects.length&&!store("rev.state.v2")) state.subjects=remote.subjects;
-      }
-      save(); renderChips(); render();
-    }catch(e){who.textContent="Signed in, but your saved progress couldn't load. Check your connection and refresh."}
-  });
+// Tried in order; later ones are fallbacks if a model is unavailable or over its free limit.
+const MODELS = ["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-2.5-flash"];
+
+let A,Au,Fs,Ai;
+try{[A,Au,Fs,Ai]=await Promise.all(["firebase-app.js","firebase-auth.js","firebase-firestore.js","firebase-ai.js"].map(f=>import(FB+f)))}
+catch(e){ $("tutorGate").textContent="The tutor couldn't load. Check your internet connection and refresh."; throw e }
+
+const app=A.initializeApp(FIREBASE_CONFIG);
+const auth=Au.getAuth(app), db=Fs.getFirestore(app);
+const ai=Ai.getAI(app,{backend:new Ai.GoogleAIBackend()});
+const box=$("account"), who=$("who"), inBtn=$("signin"), outBtn=$("signout");
+box.hidden=false;
+let ref=null,timer=null,user=null;
+window.cloudSave=()=>{if(!ref)return;clearTimeout(timer);timer=setTimeout(()=>Fs.setDoc(ref,{subjects:state.subjects,marks:state.marks,updated:Date.now()}).catch(()=>{}),600)};
+inBtn.onclick=()=>{const prov=new Au.GoogleAuthProvider();Au.signInWithPopup(auth,prov).catch(err=>{if(err&&err.code==="auth/popup-blocked")Au.signInWithRedirect(auth,prov);else who.textContent="Sign-in didn't finish. Please try again."})};
+outBtn.onclick=()=>Au.signOut(auth);
+Au.onAuthStateChanged(auth,async u=>{
+  user=u; inBtn.hidden=!!u; outBtn.hidden=!u; updateGate();
+  if(!u){ref=null;who.textContent="Sign in to save your progress across your phone and laptop, and to use the tutor.";return}
+  who.innerHTML="Signed in as <b>"+esc(u.displayName||u.email||"you")+"</b> <small>· progress syncs automatically</small>";
+  ref=Fs.doc(db,"users",u.uid);
+  try{
+    const snap=await Fs.getDoc(ref), remote=snap.exists()?snap.data():null;
+    if(remote){
+      // Combine both: keep every day marked on either device; this device wins if both marked the same question.
+      const merged=remote.marks||{};
+      for(const d in state.marks){merged[d]=Object.assign({},merged[d]||{},state.marks[d])}
+      state.marks=merged;
+      migrate();
+      if(Array.isArray(remote.subjects)&&remote.subjects.length&&!store("rev.state.v2")) state.subjects=remote.subjects;
+    }
+    save(); renderChips(); render(); fillTopics();
+  }catch(e){who.textContent="Signed in, but your saved progress couldn't load. Check your connection and refresh."}
+});
+
+// ---- Tutor
+const T={sub:null,topic:null,chat:null,model:0,busy:false,img:null,history:[]};
+function updateGate(){const g=$("tutorGate");g.hidden=!!user;$("tutorMain").hidden=!user;
+  if(!user)g.innerHTML="Sign in with Google (top of the page) to use the tutor. It keeps your tutor marks in your account."}
+function fillTopics(){const sel=$("tTopic"),cur=sel.value;let h="";
+  const st=topicStats();
+  for(const sub of ORDER){if(!state.subjects.includes(sub))continue;h+=`<optgroup label="${esc(BANK[sub].board+" "+BANK[sub].name)}">`;
+    for(const {t} of topicsOf(sub)){const x=st[sub+"|"+t];const tag=x?({g:"Green",a:"Amber",r:"Red"})[band(x.r)]+" "+Math.round(100*x.r)+"%":"not tried";
+      h+=`<option value="${esc(sub+"|"+t)}">${esc(t)} (${tag})</option>`}
+    h+="</optgroup>"}
+  sel.innerHTML=h;
+  if(cur&&[...sel.options].some(o=>o.value===cur))sel.value=cur;
+  else{const w=window.nextTopics&&window.nextTopics()[0];if(w)sel.value=w.sub+"|"+w.t}
 }
-startAccounts();
+window.fillTopics=fillTopics;
+
+function sourceFor(sub,topic){return BANK[sub].qs.filter(q=>q[3]===topic).map(q=>`Q (${q[2]} marks): ${q[0]}\nMark scheme: ${q[1]}`).join("\n\n")}
+function systemFor(sub,topic){const B=BANK[sub];
+  const phil=sub==="philosophy";
+  return `You are a friendly, encouraging but rigorous A-level tutor for a UK student called Beth.
+Course: ${B.board} A-level ${B.name}. Topic for this session: ${topic}.
+How to teach:
+- Start with one quick question to find out what she already knows about the topic.
+- Then teach in short chunks of under 150 words, each with a concrete example, and check understanding with a quick question before moving on.
+- After two or three chunks, or whenever she asks to be quizzed, set exam-style questions ONE AT A TIME in the style of the ${B.board} specification${phil?" (AQA Philosophy tariffs are 3, 5, 12 and 25 marks; mostly use 3 and 5, occasionally 12)":""}. Always state the marks, e.g. "(5 marks)". Then stop and wait for her answer.
+- Mark her answer like a fair ${B.board} examiner: say what earned marks, what was missing, and give a short model answer. Then on the very last line of that message write exactly: MARK: x/y   (x = marks awarded, y = marks available). Only write a MARK line when you have marked an answer to a question you set.
+- Adapt: if she scores well, make the next question harder; if she struggles, re-teach the weak point more simply before the next question.
+- She may send photos of handwritten working. Read them carefully, mark the method as well as the final answer, and say if anything is unreadable.
+Style: British spelling. Plain text maths (x², √, a/b, ×), never LaTeX. Use **bold** for key terms and short bullet lists where helpful. Keep every message short enough to read on a phone.
+Stay on A-level revision for this course; if asked about something else, kindly steer back.
+Source material from her course for this topic. Base your teaching on it and use its arguments, names and terms${phil?" (for Paper 2 topics it summarises her own class notes, so do not bring in thinkers or arguments that are not in it unless she asks)":""}:
+${sourceFor(sub,topic)}`}
+
+function md(s){const lines=esc(s).split("\n");let out="",list=null;
+  const inline=t=>t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|\W)\*(\S.*?\S|\S)\*(?=\W|$)/g,"$1<i>$2</i>");
+  for(const l of lines){const ul=/^\s*[-•*]\s+(.*)/.exec(l),ol=/^\s*\d+[.)]\s+(.*)/.exec(l);
+    if(ul||ol){const tag=ul?"ul":"ol";if(list!==tag){if(list)out+=`</${list}>`;out+=`<${tag}>`;list=tag}out+=`<li>${inline((ul||ol)[1])}</li>`;continue}
+    if(list){out+=`</${list}>`;list=null}
+    if(l.trim())out+=`<p>${inline(l)}</p>`}
+  if(list)out+=`</${list}>`;return out}
+
+function addMsg(role,html,extra=""){const d=document.createElement("div");d.className="msg "+role;d.innerHTML=html+extra;$("tLog").appendChild(d);d.scrollIntoView({block:"nearest"});return d}
+
+function newChat(){const [sub,topic]=$("tTopic").value.split("|");T.sub=sub;T.topic=topic;T.history=[];T.chat=null;
+  $("tLog").innerHTML="";$("tTitle").textContent=topic+" · "+BANK[sub].name}
+function makeChat(){const model=Ai.getGenerativeModel(ai,{model:MODELS[T.model],systemInstruction:systemFor(T.sub,T.topic)});
+  T.chat=model.startChat({history:T.history.slice()})}
+
+function recordMark(s,m){s=Math.max(0,Math.min(m,s));const k=key(TODAY)+"~tutor";state.marks[k]=state.marks[k]||{};
+  state.marks[k]["tutor:"+Date.now()]={s,m,t:T.topic,sub:T.sub,tutor:1};save();render();fillTopics();
+  const x=topicStats()[T.sub+"|"+T.topic];return x?band(x.r):"n"}
+
+async function send(text){if(T.busy)return;if(!T.sub)newChat();
+  const parts=[];if(text)parts.push({text});
+  if(T.img)parts.push({inlineData:{mimeType:"image/jpeg",data:T.img.data}});
+  if(!parts.length)return;
+  addMsg("me",(T.img?`<img src="data:image/jpeg;base64,${T.img.data}" alt="Your photo">`:"")+(text?md(text):""));
+  clearImg();$("tInput").value="";
+  T.busy=true;$("tSend").disabled=true;const wait=addMsg("bot",`<p class="typing">Thinking…</p>`);
+  for(;;){
+    try{if(!T.chat)makeChat();
+      const r=await T.chat.sendMessage(parts);let out=r.response.text();
+      T.history.push({role:"user",parts},{role:"model",parts:[{text:out}]});
+      const mk=/MARK:\s*(\d+)\s*\/\s*(\d+)\s*$/.exec(out.trim());
+      let note="";
+      if(mk){out=out.trim().replace(/MARK:\s*\d+\s*\/\s*\d+\s*$/,"").trim();const b=recordMark(+mk[1],+mk[2]);
+        note=`<div class="markline"><b>${mk[1]}/${mk[2]}</b> saved · ${esc(T.topic)} is now <span class="pill ${b}">${({g:"Green",a:"Amber",r:"Red",n:"Not tried"})[b]}</span></div>`}
+      wait.innerHTML=md(out)+note;wait.scrollIntoView({block:"nearest"});break;
+    }catch(e){const msg=String(e&&e.message||e);
+      if(T.model<MODELS.length-1&&/404|not found|429|quota|exhausted|unavailable|503/i.test(msg)){T.model++;T.chat=null;continue}
+      wait.innerHTML=/429|quota|exhausted/i.test(msg)?`<p>The free daily allowance for the tutor has run out. It resets tomorrow.</p>`:
+        /403|permission|not been used|disabled|API/i.test(msg)?`<p>The tutor isn't switched on yet in Firebase (AI Logic → Gemini Developer API). Once it is, try again.</p>`:
+        `<p>Something went wrong talking to the tutor. Check your connection and try again.</p>`;
+      console.error(e);break}
+  }
+  T.busy=false;$("tSend").disabled=false;
+}
+
+function clearImg(){T.img=null;$("tPreview").hidden=true;$("tPreview").innerHTML="";$("tFile").value=""}
+$("tFile").addEventListener("change",()=>{const f=$("tFile").files[0];if(!f)return;const img=new Image(),url=URL.createObjectURL(f);
+  img.onload=()=>{const s=Math.min(1,1600/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);T.img={data:c.toDataURL("image/jpeg",.85).split(",")[1]};URL.revokeObjectURL(url);
+    $("tPreview").innerHTML=`<img src="data:image/jpeg;base64,${T.img.data}" alt="Photo to send"><button type="button" class="btn" id="tClear">Remove photo</button>`;$("tPreview").hidden=false;$("tClear").onclick=clearImg};
+  img.onerror=()=>{alertBox("That file couldn't be read as a photo.")};img.src=url});
+function alertBox(t){addMsg("bot",`<p>${esc(t)}</p>`)}
+$("tStart").onclick=()=>{newChat();send(`Teach me ${T.topic}.`)};
+$("tQuiz").onclick=()=>{if(!T.sub||T.sub+"|"+T.topic!==$("tTopic").value)newChat();send(`Quiz me on ${T.topic} with an exam-style question.`)};
+$("tTopic").onchange=()=>{newChat()};
+$("tForm").addEventListener("submit",e=>{e.preventDefault();send($("tInput").value.trim())});
+$("tInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("tForm").requestSubmit()}});
+fillTopics();updateGate();
 </script>
+
 
 </body>
 </html>
