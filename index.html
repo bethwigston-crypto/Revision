@@ -459,12 +459,15 @@ function save(){store("rev.state.v2",state);if(window.cloudSave)cloudSave()}
 
 // Older versions saved "got"/"miss" against list positions. Maths and Physics lists haven't changed, so convert those to marks.
 const OLD_PHIL={"Perception":"3.1.2 Perception as a source of knowledge","Reason":"3.1.3 Reason as a source of knowledge","Knowledge & scepticism":"3.1.1 What is knowledge?","Utilitarianism":"3.2.1 Normative ethical theories","Kantian ethics":"3.2.1 Normative ethical theories","Virtue ethics":"3.2.1 Normative ethical theories","Meta-ethics":"3.2.3 Meta-ethics","Ontological":"3.3.2 Arguments relating to the existence of God","Teleological":"3.3.2 Arguments relating to the existence of God","Cosmological":"3.3.2 Arguments relating to the existence of God","Mind & substance dualism":"3.4.2 Dualist theories","Property dualism":"3.4.2 Dualist theories","Interaction & epiphenomenalism":"3.4.2 Dualist theories","Other minds & Ryle":"3.4.2 Dualist theories"};
+const MOCK_P1_SUBS={"0": "The tripartite view (justified true belief)", "1": "Direct realism and its issues", "2": "Indirect realism (Locke, scepticism, Russell)", "3": "Intuition and deduction (Descartes)", "4": "Gettier and responses (infallibilism, no false lemmas, reliabilism, virtue epistemology)", "5": "Issues for moral realism (Hume, Ayer, Mackie)", "6": "Aristotelian virtue ethics", "7": "Issues for moral realism (Hume, Ayer, Mackie)", "8": "Simulated killing", "9": "Utilitarianism"};
 function migrate(){
   // Philosophy topics are now the AQA spec subheadings: re-tag saved marks (by question where we can, else by old topic name).
   const QT={};BANK.philosophy.qs.forEach((q,i)=>{QT[qid("philosophy",i)]=q[3]});
   for(const d in state.marks){const m=state.marks[d];for(const id in m){const e=m[id];
     if(!e||typeof e!=="object"||e.sub!=="philosophy")continue;
-    if(QT[id])e.t=QT[id];else if(OLD_PHIL[e.t])e.t=OLD_PHIL[e.t]}}
+    if(QT[id])e.t=QT[id];else if(OLD_PHIL[e.t])e.t=OLD_PHIL[e.t];
+    // June 2024 Paper 1 mock: put each question on its spec subtopic
+    const mi=/^claude:mock-p1-jun24:(\d+)$/.exec(id);if(mi&&!e.st&&MOCK_P1_SUBS[mi[1]])e.st=MOCK_P1_SUBS[mi[1]]}}
   for(const d in state.marks){const m=state.marks[d];
     for(const id in m){const v=m[id];if(v&&typeof v==="object")continue;
       const [sub,idx]=id.split(":");const q=BANK[sub]&&/^\d+$/.test(idx)&&sub!=="philosophy"?BANK[sub].qs[+idx]:null;
