@@ -592,7 +592,7 @@ function importMarks(){const h=location.hash;if(!h.startsWith("#add="))return;le
     state.marks[k]=state.marks[k]||{};
     (p.r||[]).forEach((x,i)=>{const [sub,t,sc,m]=x;if(!BANK[sub]||!topicsOf(sub).some(o=>o.t===t)||!(m>0)){skip++;return}
       state.marks[k]["claude:"+String(p.id||"x").slice(0,40)+":"+i]={s:Math.max(0,Math.min(m,+sc||0)),m:+m,t,sub,tutor:1};n++});
-    save();msg=`Saved ${n} mark${n===1?"":"s"} from your tutoring session.`+(skip?` ${skip} couldn't be matched to a topic.`:"")+" Your ratings below are updated.";
+    save();render();if(window.fillTopics)fillTopics();msg=`Saved ${n} mark${n===1?"":"s"}.`+(skip?` ${skip} couldn't be matched to a topic.`:"")+" Your ratings below are updated.";
   }catch(e){msg="That marks link didn't work. Ask Claude for a new one."}
   history.replaceState(null,"",location.pathname+location.search+"#progress");showTab("progress");
   const b=document.createElement("p");b.className="focus";b.style.cssText="margin:0;background:var(--good-soft)";b.textContent=msg;$("view-progress").prepend(b);
