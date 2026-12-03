@@ -663,7 +663,7 @@ async function send(text){if(T.busy)return;if(!T.sub)newChat();
         note=`<div class="markline"><b>${mk[1]}/${mk[2]}</b> saved · ${esc(T.topic)} is now <span class="pill ${b}">${({g:"Green",a:"Amber",r:"Red",n:"Not tried"})[b]}</span></div>`}
       wait.innerHTML=md(out)+note;wait.scrollIntoView({block:"nearest"});break;
     }catch(e){const msg=String(e&&e.message||e);
-      if(T.model<MODELS.length-1&&/404|not found|429|quota|exhausted|unavailable|503/i.test(msg)){T.model++;T.chat=null;continue}
+      if(T.model<MODELS.length-1&&/404|not found|429|quota|exhausted|unavailable|overloaded|high demand|try again later|500|502|503|504/i.test(msg)){T.model++;T.chat=null;continue}
       wait.innerHTML=/429|quota|exhausted/i.test(msg)?`<p>The free daily allowance for the tutor has run out. It resets tomorrow.</p>`:
         `<p>The tutor couldn't connect. Send Claude a screenshot of this message:</p>`;
       wait.innerHTML+=`<p class="daytype" style="overflow-wrap:anywhere">${esc(msg.slice(0,400))}</p>`;
