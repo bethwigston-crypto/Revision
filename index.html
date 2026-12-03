@@ -565,7 +565,7 @@ try{[A,Au,Fs,Ai,Ac]=await Promise.all(["firebase-app.js","firebase-auth.js","fir
 catch(e){ $("tutorGate").textContent="The tutor couldn't load. Check your internet connection and refresh."; throw e }
 
 const app=A.initializeApp(FIREBASE_CONFIG);
-if(RECAPTCHA_SITE_KEY){try{Ac.initializeAppCheck(app,{provider:new Ac.ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.error(e)}}
+if(RECAPTCHA_SITE_KEY){try{Ac.initializeAppCheck(app,{provider:new Ac.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),isTokenAutoRefreshEnabled:true})}catch(e){console.error(e)}}
 const auth=Au.getAuth(app), db=Fs.getFirestore(app);
 const ai=Ai.getAI(app,{backend:new Ai.GoogleAIBackend()});
 const box=$("account"), who=$("who"), inBtn=$("signin"), outBtn=$("signout");
