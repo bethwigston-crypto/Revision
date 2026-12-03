@@ -652,7 +652,7 @@ async function send(text){if(T.busy)return;if(!T.sub)newChat();
   if(!parts.length)return;
   addMsg("me",(T.img?`<img src="data:image/jpeg;base64,${T.img.data}" alt="Your photo">`:"")+(text?md(text):""));
   clearImg();$("tInput").value="";
-  T.busy=true;$("tSend").disabled=true;const wait=addMsg("bot",`<p class="typing">Thinking…</p>`);
+  T.busy=true;if(T.model){T.model=0;T.chat=null}$("tSend").disabled=true;const wait=addMsg("bot",`<p class="typing">Thinking…</p>`);
   for(;;){
     try{if(!T.chat)makeChat();
       const r=await T.chat.sendMessage(parts);let out=r.response.text();
