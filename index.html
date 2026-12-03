@@ -96,6 +96,16 @@ details.rag-topic[open] .more::before{content:"▾ Hide subtopics"}
 details.rag-topic .subs{background:var(--bg);border-top:1px solid var(--line)}
 .rag-row.sub{padding:8px 14px 8px 28px;font-size:.92rem}
 .rag-row.sub .name{font-weight:400}
+details.rag-row.sub{display:block}
+details.rag-row.sub>summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;cursor:pointer;list-style:none}
+details.rag-row.sub>summary::-webkit-details-marker{display:none}
+details.rag-row.sub>summary .name::after{content:" ▸";color:var(--accent);font-size:.8em}
+details.rag-row.sub[open]>summary .name::after{content:" ▾"}
+ul.done{list-style:none;margin:10px 0 2px;padding:0;display:flex;flex-direction:column;gap:8px}
+ul.done li{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+ul.done .dq{font-size:.88rem}
+ul.done .dm{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.done-none{margin:8px 0 2px;font-size:.82rem;color:var(--muted)}
 .rag-row .name{font-weight:500;min-width:0}
 .rag-row .detail{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden;max-width:260px}
@@ -459,6 +469,7 @@ function save(){store("rev.state.v2",state);if(window.cloudSave)cloudSave()}
 
 // Older versions saved "got"/"miss" against list positions. Maths and Physics lists haven't changed, so convert those to marks.
 const OLD_PHIL={"Perception":"3.1.2 Perception as a source of knowledge","Reason":"3.1.3 Reason as a source of knowledge","Knowledge & scepticism":"3.1.1 What is knowledge?","Utilitarianism":"3.2.1 Normative ethical theories","Kantian ethics":"3.2.1 Normative ethical theories","Virtue ethics":"3.2.1 Normative ethical theories","Meta-ethics":"3.2.3 Meta-ethics","Ontological":"3.3.2 Arguments relating to the existence of God","Teleological":"3.3.2 Arguments relating to the existence of God","Cosmological":"3.3.2 Arguments relating to the existence of God","Mind & substance dualism":"3.4.2 Dualist theories","Property dualism":"3.4.2 Dualist theories","Interaction & epiphenomenalism":"3.4.2 Dualist theories","Other minds & Ryle":"3.4.2 Dualist theories"};
+const MOCK_P1_Q=["What is meant by (a) a necessary condition and (b) a sufficient condition?", "How does the argument from perceptual variation present an issue for direct realism?", "Explain how Bertrand Russell responds to scepticism by arguing that the external world is the 'best hypothesis'.", "Explain Descartes' cogito and an empiricist response to it.", "Is there a successful way in which propositional knowledge can be defined?", "State Ayer's verification principle.", "Explain Aristotle's function argument.", "Explain Mackie's argument from relativity against moral realism.", "Explain how Kantian deontological ethics might be applied to the issue of simulated killing.", "Can utilitarianism be successfully defended?"];
 const MOCK_P1_SUBS={"0": "The tripartite view (justified true belief)", "1": "Direct realism and its issues", "2": "Indirect realism (Locke, scepticism, Russell)", "3": "Intuition and deduction (Descartes)", "4": "Gettier and responses (infallibilism, no false lemmas, reliabilism, virtue epistemology)", "5": "Issues for moral realism (Hume, Ayer, Mackie)", "6": "Aristotelian virtue ethics", "7": "Issues for moral realism (Hume, Ayer, Mackie)", "8": "Simulated killing", "9": "Utilitarianism"};
 function migrate(){
   // Philosophy topics are now the AQA spec subheadings: re-tag saved marks (by question where we can, else by old topic name).
@@ -467,7 +478,7 @@ function migrate(){
     if(!e||typeof e!=="object"||e.sub!=="philosophy")continue;
     if(QT[id])e.t=QT[id];else if(OLD_PHIL[e.t])e.t=OLD_PHIL[e.t];
     // June 2024 Paper 1 mock: put each question on its spec subtopic
-    const mi=/^claude:mock-p1-jun24:(\d+)$/.exec(id);if(mi&&!e.st&&MOCK_P1_SUBS[mi[1]])e.st=MOCK_P1_SUBS[mi[1]]}}
+    const mi=/^claude:mock-p1-jun24:(\d+)$/.exec(id);if(mi){if(!e.st&&MOCK_P1_SUBS[mi[1]])e.st=MOCK_P1_SUBS[mi[1]];if(!e.q)e.q=MOCK_P1_Q[+mi[1]]}}}
   for(const d in state.marks){const m=state.marks[d];
     for(const id in m){const v=m[id];if(v&&typeof v==="object")continue;
       const [sub,idx]=id.split(":");const q=BANK[sub]&&/^\d+$/.test(idx)&&sub!=="philosophy"?BANK[sub].qs[+idx]:null;
@@ -584,6 +595,17 @@ function topicStats(){const by={};
   return res}
 function topicsOf(sub){if(sub==="philosophy")return PHIL_TOPICS.map(([t,p])=>({t,p})).sort((a,b)=>a.p-b.p);
   const seen=[];for(const q of BANK[sub].qs)if(!seen.includes(q[3]))seen.push(q[3]);return seen.map(t=>({t}))}
+function doneList(sub,t,stp){const out=[];
+  if(!window.QSUB){window.QSUB={};BANK.philosophy.qs.forEach((q,i)=>{if(q[4])QSUB[qid("philosophy",i)]=q[4]})}
+  if(!window.QTXT){window.QTXT={};for(const s2 of ORDER)BANK[s2].qs.forEach((q,i)=>{QTXT[qid(s2,i)]=q[0]})}
+  for(const d of Object.keys(state.marks).sort().reverse()){const m=state.marks[d];for(const id in m){const e=m[id];
+    if(!e||e.sub!==sub||e.t!==t||!e.m)continue;if(stp&&(e.st||QSUB[id])!==stp)continue;
+    const src=id.startsWith("claude:mock")?"Mock":id.startsWith("claude:")?"With Claude":e.tutor?"Tutor":"Daily paper";
+    out.push({d:d.slice(0,10),src,q:e.q||QTXT[id]||"",s:e.s,m:e.m})}}
+  return out}
+function doneHTML(list){if(!list.length)return`<p class="done-none">Nothing done on this yet.</p>`;
+  const dt=d=>{const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
+  return`<ul class="done">`+list.map(o=>`<li><span class="dq">${o.q?esc(o.q):"<i>Question not recorded</i>"}</span><span class="dm">${o.s}/${o.m} · ${esc(o.src)} · ${dt(o.d)}</span></li>`).join("")+`</ul>`}
 function weakSub(w,st){const subs=w.sub==="philosophy"&&PHIL_SUBS[w.t];if(!subs)return"";
   const xs=subs.map(n=>({n,x:st[w.sub+"|"+w.t+"|"+n]}));const tried=xs.filter(o=>o.x).sort((a,b)=>a.x.r-b.x.r);
   const lo=tried.find(o=>o.x.r<.7),un=xs.find(o=>!o.x);const pick=lo||un;
@@ -600,7 +622,7 @@ function renderProgress(){
         <div class="detail"><span class="bar"><i class="${b}" style="width:${pct}%"></i></span><span>${x?pct+"% · "+x.n+" question"+(x.n>1?"s":""):"No marks yet"}</span></div>`};
       const subs=sub==="philosophy"&&PHIL_SUBS[t];
       if(subs){inner+=`<details class="rag-row rag-topic"><summary>${row(t,x)}<span class="more"></span></summary><div class="subs">`+
-        subs.map(n=>`<div class="rag-row sub">${row(n,st[sub+"|"+t+"|"+n])}</div>`).join("")+`</div></details>`}
+        subs.map(n=>`<details class="rag-row sub"><summary>${row(n,st[sub+"|"+t+"|"+n])}</summary>${doneHTML(doneList(sub,t,n))}</details>`).join("")+`</div></details>`}
       else inner+=`<div class="rag-row">${row(t,x)}</div>`;
       weak.push({sub,t,b,r:x?x.r:null});
     }
@@ -629,9 +651,9 @@ function importMarks(){const h=location.hash;if(!h.startsWith("#add="))return;le
   try{const p=JSON.parse(decodeURIComponent(h.slice(5)));const d=/^\d{4}-\d\d-\d\d$/.test(p.d)?p.d:key(TODAY),k=d+"~tutor";let n=0,skip=0;
     state.marks[k]=state.marks[k]||{};
     (p.r||[]).forEach((x,i)=>{const [sub,t,sc,m,stp]=x;if(!BANK[sub]||!topicsOf(sub).some(o=>o.t===t)||!(m>0)){skip++;return}
-      const e={s:Math.max(0,Math.min(m,+sc||0)),m:+m,t,sub,tutor:1};if(stp&&sub==="philosophy"&&(PHIL_SUBS[t]||[]).includes(stp))e.st=stp;
+      const e={s:Math.max(0,Math.min(m,+sc||0)),m:+m,t,sub,tutor:1};if(stp&&sub==="philosophy"&&(PHIL_SUBS[t]||[]).includes(stp))e.st=stp;if(typeof x[5]==="string")e.q=x[5].slice(0,300);
       state.marks[k]["claude:"+String(p.id||"x").slice(0,40)+":"+i]=e;n++});
-    save();render();if(window.fillTopics)fillTopics();msg=`Saved ${n} mark${n===1?"":"s"}.`+(skip?` ${skip} couldn't be matched to a topic.`:"")+" Your ratings below are updated.";
+    migrate();save();render();if(window.fillTopics)fillTopics();msg=`Saved ${n} mark${n===1?"":"s"}.`+(skip?` ${skip} couldn't be matched to a topic.`:"")+" Your ratings below are updated.";
   }catch(e){msg="That marks link didn't work. Ask Claude for a new one."}
   history.replaceState(null,"",location.pathname+location.search+"#progress");showTab("progress");
   const b=document.createElement("p");b.className="focus";b.style.cssText="margin:0;background:var(--good-soft)";b.textContent=msg;$("view-progress").prepend(b);
@@ -722,7 +744,9 @@ How to teach:
 Style: British spelling. Plain text maths (x², √, a/b, ×), never LaTeX. Use **bold** for key terms and short bullet lists where helpful. Keep every message short enough to read on a phone.
 Stay on A-level revision for this course; if asked about something else, kindly steer back.${topic.startsWith("3.3.2")?"\nShe has only covered the ontological, teleological and cosmological arguments so far. Do not teach or ask about the problem of evil.":""}${topic.startsWith("3.4.3")?"\nFor 3.4.3 she has only covered physicalism (supervenience) and philosophical behaviourism (Hempel, Ryle, the arguments for it and the issues facing it). Do not teach or ask about mind-brain type identity theory or eliminative materialism, or functionalism, until she says she has covered them.":""}${topic.startsWith("3.4.2")?"\nThis subheading covers substance dualism, property dualism, and the issues facing dualism (other minds, Ryle, interaction problems, epiphenomenalism). Physicalism and behaviourism are a separate subheading (3.4.3).":""}
 Source material from her course for this topic. Base your teaching on it and use its arguments, names and terms${phil?" (for Paper 2 topics it summarises her own class notes, so do not bring in thinkers or arguments that are not in it unless she asks)":""}:
-${sourceFor(sub,topic)}`}
+${sourceFor(sub,topic)}${doneFor(sub,topic)}`}
+function doneFor(sub,topic){const l=doneList(sub,topic).filter(o=>o.q).slice(0,40);if(!l.length)return"";
+  return "\n\nQuestions she has ALREADY done on this topic (with her marks). When you quiz her, set DIFFERENT questions from these, unless she asks to retry one; aim at the parts she scored lowest on:\n"+l.map(o=>"- "+o.q+" ("+o.s+"/"+o.m+", "+o.src+")").join("\n")}
 
 function md(s){const lines=esc(s).split("\n");let out="",list=null;
   const inline=t=>t.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/(^|\W)\*(\S.*?\S|\S)\*(?=\W|$)/g,"$1<i>$2</i>");
@@ -739,8 +763,12 @@ function newChat(){const [sub,topic]=$("tTopic").value.split("|");T.sub=sub;T.to
 function makeChat(){const model=Ai.getGenerativeModel(ai,{model:MODELS[T.model],systemInstruction:systemFor(T.sub,T.topic)},{timeout:45000});
   T.chat=model.startChat({history:T.history.slice()})}
 
+function lastQuestion(){const h=T.history;for(let i=h.length-3;i>=0;i--){if(h[i].role!=="model")continue;
+    const txt=(h[i].parts[0]&&h[i].parts[0].text)||"";const lines=txt.split("\n").map(l=>l.replace(/\*\*/g,"").trim()).filter(Boolean);
+    const j=lines.findIndex(l=>/\(\s*\d+\s*marks?\s*\)/i.test(l));if(j>=0){let q=lines[j];if(q.length<25&&lines[j+1])q+=" "+lines[j+1];return q.slice(0,300)}
+    return""}return""}
 function recordMark(s,m,stp){s=Math.max(0,Math.min(m,s));const k=key(TODAY)+"~tutor";state.marks[k]=state.marks[k]||{};
-  const e={s,m,t:T.topic,sub:T.sub,tutor:1};if(stp){const ok=(PHIL_SUBS[T.topic]||[]).find(n=>n.toLowerCase()===stp.trim().toLowerCase());if(ok)e.st=ok}
+  const e={s,m,t:T.topic,sub:T.sub,tutor:1};const qq=lastQuestion();if(qq)e.q=qq;if(stp){const ok=(PHIL_SUBS[T.topic]||[]).find(n=>n.toLowerCase()===stp.trim().toLowerCase());if(ok)e.st=ok}
   state.marks[k]["tutor:"+Date.now()]=e;save();render();fillTopics();
   const x=topicStats()[T.sub+"|"+T.topic];return x?band(x.r):"n"}
 
