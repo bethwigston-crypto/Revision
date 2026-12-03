@@ -558,6 +558,7 @@ const FIREBASE_CONFIG = {
 // Tried in order; later ones are fallbacks if a model is unavailable or over its free limit.
 // reCAPTCHA v3 site key for Firebase App Check (AI Logic enforces App Check). Paste the site key here.
 const RECAPTCHA_SITE_KEY = "6LdEWz4uAAAAAE2D2ex5dF6fARTBkNIKV2Qc6RRQ";
+const BUSY=/404|not found|429|quota|exhausted|unavailable|overloaded|high demand|try again later|500|502|503|504|abort|timeout|timed out|network|failed to fetch|load failed/i;
 const MODELS = ["gemini-3.8-flash","gemini-3.5-flash-lite","gemini-2.5-flash"];
 
 let A,Au,Fs,Ai,Ac;
@@ -639,7 +640,7 @@ function addMsg(role,html,extra=""){const d=document.createElement("div");d.clas
 
 function newChat(){const [sub,topic]=$("tTopic").value.split("|");T.sub=sub;T.topic=topic;T.history=[];T.chat=null;
   $("tLog").innerHTML="";$("tTitle").textContent=topic+" · "+BANK[sub].name}
-function makeChat(){const model=Ai.getGenerativeModel(ai,{model:MODELS[T.model],systemInstruction:systemFor(T.sub,T.topic)});
+function makeChat(){const model=Ai.getGenerativeModel(ai,{model:MODELS[T.model],systemInstruction:systemFor(T.sub,T.topic)},{timeout:45000});
   T.chat=model.startChat({history:T.history.slice()})}
 
 function recordMark(s,m){s=Math.max(0,Math.min(m,s));const k=key(TODAY)+"~tutor";state.marks[k]=state.marks[k]||{};
@@ -663,8 +664,9 @@ async function send(text){if(T.busy)return;if(!T.sub)newChat();
         note=`<div class="markline"><b>${mk[1]}/${mk[2]}</b> saved · ${esc(T.topic)} is now <span class="pill ${b}">${({g:"Green",a:"Amber",r:"Red",n:"Not tried"})[b]}</span></div>`}
       wait.innerHTML=md(out)+note;wait.scrollIntoView({block:"nearest"});break;
     }catch(e){const msg=String(e&&e.message||e);
-      if(T.model<MODELS.length-1&&/404|not found|429|quota|exhausted|unavailable|overloaded|high demand|try again later|500|502|503|504/i.test(msg)){T.model++;T.chat=null;continue}
+      if(T.model<MODELS.length-1&&BUSY.test(msg)){T.model++;T.chat=null;continue}
       wait.innerHTML=/429|quota|exhausted/i.test(msg)?`<p>The free daily allowance for the tutor has run out. It resets tomorrow.</p>`:
+        BUSY.test(msg)?`<p>Google's AI is very busy right now, so the tutor couldn't get a reply. Wait a minute and press Send again (your chat is kept).</p>`:
         `<p>The tutor couldn't connect. Send Claude a screenshot of this message:</p>`;
       wait.innerHTML+=`<p class="daytype" style="overflow-wrap:anywhere">${esc(msg.slice(0,400))}</p>`;
       if(appCheck)Ac.getToken(appCheck).then(()=>{wait.innerHTML+=`<p class="daytype">App Check token: OK</p>`}).catch(err=>{wait.innerHTML+=`<p class="daytype" style="overflow-wrap:anywhere">App Check: ${esc(String(err&&err.message||err).slice(0,300))}</p>`});
