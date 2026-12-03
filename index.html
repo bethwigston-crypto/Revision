@@ -670,6 +670,7 @@ async function send(text){if(T.busy)return;if(!T.sub)newChat();
         `<p>The tutor couldn't connect. Send Claude a screenshot of this message:</p>`;
       wait.innerHTML+=`<p class="daytype" style="overflow-wrap:anywhere">${esc(msg.slice(0,400))}</p>`;
       if(appCheck)Ac.getToken(appCheck).then(()=>{wait.innerHTML+=`<p class="daytype">App Check token: OK</p>`}).catch(err=>{wait.innerHTML+=`<p class="daytype" style="overflow-wrap:anywhere">App Check: ${esc(String(err&&err.message||err).slice(0,300))}</p>`});
+      if(text&&!$("tInput").value)$("tInput").value=text;
       console.error(e);break}
   }
   T.busy=false;$("tSend").disabled=false;
