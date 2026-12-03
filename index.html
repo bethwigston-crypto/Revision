@@ -280,7 +280,14 @@ $("next").addEventListener("click",()=>{if(view<TODAY){view++;render()}});
 renderChips();render();
 
 // ---- Accounts (Firebase). Paste the firebaseConfig from the Firebase console here to turn sign-in on.
-const FIREBASE_CONFIG = null;
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC_Z0nXzGtpkpxoSQC5V816eUPCVCTul9M",
+  authDomain: "revision-56759.firebaseapp.com",
+  projectId: "revision-56759",
+  storageBucket: "revision-56759.firebasestorage.app",
+  messagingSenderId: "277011222884",
+  appId: "1:277011222884:web:c57adf33cda1fca55eaa71"
+};
 const FB_VER = "10.12.2";
 function loadScript(src){return new Promise((ok,bad)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=bad;document.head.appendChild(s)})}
 async function startAccounts(){
