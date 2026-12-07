@@ -1377,7 +1377,9 @@ const ULIDX=(()=>{const L=[],by={};let n=0;
   for(const sub in UPLEARN)for(const c of UPLEARN[sub])for(const [sec,top,ls] of c.s)for(const l of ls){const name=typeof l==="string"?l:l[0],topic=typeof l==="string"?top:l[1];
     const o={id:"ul"+hash(sub+"|"+c.c+"|"+sec+"|"+name),sub,course:c.c,stream:c.st,sec,name,topic,n:n++};L.push(o);if(!by[sub+"|"+name])by[sub+"|"+name]=o}
   return {L,by}})();
-function ul(){if(!state.ul)state.ul={done:{},deadline:"2027-03-31",plan:{}};state.ul.done=state.ul.done||{};state.ul.plan=state.ul.plan||{};return state.ul}
+function ul(){if(!state.ul)state.ul={done:{},deadline:"2027-02-28",plan:{}};const u=state.ul;u.done=u.done||{};u.plan=u.plan||{};
+  if(!u.dl2){u.dl2=1;if(!u.deadline||u.deadline==="2027-03-31"){u.deadline="2027-02-28";const k=key(TODAY),p=u.plan[k];if(p&&!p.some(id=>u.done[id]===k))delete u.plan[k]}}
+  return u}
 const ulDone=o=>!!ul().done[o.id];
 function ulLessonOfQ(sub,idx){const q=BANK[sub].qs[idx];return sub!=="philosophy"&&q[4]?ULIDX.by[sub+"|"+q[4]]:null}
 function ulDaysLeft(){const d=new Date(ul().deadline+"T12:00:00"),t=new Date(key(TODAY)+"T12:00:00");return Math.max(1,Math.round((d-t)/864e5)+1)}
@@ -1551,7 +1553,7 @@ Au.onAuthStateChanged(auth,async u=>{
       const merged=remote.marks||{};
       for(const d in state.marks){merged[d]=Object.assign({},merged[d]||{},state.marks[d])}
       state.marks=merged;
-      if(remote.ul){const L=ul(),R=remote.ul;L.done=Object.assign({},R.done||{},L.done);L.plan=Object.assign({},R.plan||{},L.plan);if(!store("rev.state.v2")||!store("rev.state.v2").ul)L.deadline=R.deadline||L.deadline}
+      if(remote.ul){const L=ul(),R=remote.ul;L.done=Object.assign({},R.done||{},L.done);L.plan=Object.assign({},R.plan||{},L.plan);if(!store("rev.state.v2")||!store("rev.state.v2").ul)L.deadline=(R.dl2||R.deadline!=="2027-03-31")?(R.deadline||L.deadline):L.deadline}
       if(remote.qsets){state.qsets=Object.assign({},remote.qsets,state.qsets||{})}
       if(remote.mcqsets){state.mcqsets=Object.assign({},remote.mcqsets,state.mcqsets||{});const k=key(TODAY),m=state.marks[k]||{},q=state.mcqsets[k];if(q&&!q.some(i=>m[mcqId(i)]))delete state.mcqsets[k]}
       {const k=key(TODAY),m=state.marks[k]||{},q=state.qsets&&state.qsets[k];if(q)for(const s of ["maths","physics"])if(q[s]&&!q[s].some(i=>m[qid(s,i)]))delete q[s]}
