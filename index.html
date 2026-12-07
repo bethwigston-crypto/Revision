@@ -81,6 +81,27 @@ footer{font-size:.8rem;color:var(--muted)}
 .score .saved{color:var(--muted);font-size:.8rem}
 .q.is-good .qn{color:var(--good)} .q.is-mid .qn{color:var(--amber)} .q.is-low .qn{color:var(--bad)}
 .daytype{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+body.wide .wrap{max-width:1180px}
+.trk-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.trk-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.trk-h{font-family:var(--f-display);font-size:1.2rem;margin:0}
+.trk-head select,#trkSort{font:inherit;font-size:.85rem;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+.sheet{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper);-webkit-overflow-scrolling:touch}
+.sheet table{border-collapse:collapse;width:100%;font-size:.82rem;font-variant-numeric:tabular-nums}
+.sheet th{position:sticky;top:0;background:var(--bg);text-align:left;font-weight:600;font-size:.74rem;color:var(--muted);white-space:nowrap}
+.sheet th,.sheet td{border:1px solid var(--line);padding:5px 7px;vertical-align:top}
+.sheet tr>*:first-child{border-left:0}.sheet tr>*:last-child{border-right:0}
+.sheet td.num{text-align:right;white-space:nowrap}
+.sheet td.dt{white-space:nowrap;color:var(--muted)}
+.sheet tr.sub td:first-child{padding-left:22px;color:var(--muted)}
+.sheet tr.top td{font-weight:600}
+.sheet td.cf{font-weight:600;white-space:nowrap;text-align:center}
+.sheet td.cf.g{background:#00b050;color:#fff}.sheet td.cf.a{background:#ffc000;color:#1b2333}.sheet td.cf.r{background:#e02020;color:#fff}.sheet td.cf.n{color:var(--muted)}
+.sheet td.tq.g{background:var(--good-soft)}.sheet td.tq.a{background:var(--amber-soft)}.sheet td.tq.r{background:var(--bad-soft)}
+.sheet .old{display:inline-block;margin-left:4px;font-size:.7rem;font-weight:600;color:var(--warn-ink);background:var(--warn-soft);border-radius:999px;padding:0 6px}
+.sheet table.grid{min-width:1120px;table-layout:fixed}
+.sheet .gap{border-left:2px solid var(--muted)}
+.sheet caption{caption-side:top;text-align:left;padding:8px 10px;font-weight:600}
 .rag-sub{display:flex;flex-direction:column;gap:8px}
 .rag-sub h2{font-family:var(--f-display);font-size:1.2rem;margin:0}
 .rag-sub h3{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0;font-weight:600}
@@ -166,6 +187,7 @@ ul.done .dm{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-num
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-today" aria-controls="view-today" type="button">Today's paper</button>
     <button class="tab" role="tab" id="tab-progress" aria-controls="view-progress" type="button">Progress</button>
+    <button class="tab" role="tab" id="tab-tracker" aria-controls="view-tracker" type="button">Tracker</button>
     <button class="tab" role="tab" id="tab-tutor" aria-controls="view-tutor" type="button">Tutor</button>
   </div>
 
@@ -195,6 +217,23 @@ ul.done .dm{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-num
     <p class="daytype" style="margin:0">Ratings use your last 6 marked questions in each topic, so they move up as you improve.</p>
   </section>
 
+  <section id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker" class="panel" style="gap:18px" hidden>
+    <div class="trk-top">
+      <div class="chips" id="trkSubs" role="group" aria-label="Subject"></div>
+      <button class="btn primary" id="trkXlsx" type="button">Download as Excel</button>
+    </div>
+    <div class="panel" style="gap:8px">
+      <div class="trk-head"><h2 class="trk-h">Topics</h2>
+        <label class="daytype">Sort <select id="trkSort"><option value="spec">Spec order</option><option value="weak">Least confident first</option><option value="old">Longest since revised</option></select></label></div>
+      <div class="sheet" id="trkTopics"></div>
+      <p class="daytype" style="margin:0">Built only from questions you've marked on this site (daily papers, the tutor and sessions with Claude). Confidence uses your last 6 marks in each topic: <b>Confident</b> 70%+, <b>Getting there</b> 40–69%, <b>Not confident</b> under 40%. Anything not done for over 2 weeks is flagged to revisit.</p>
+    </div>
+    <div class="panel" style="gap:8px">
+      <div class="trk-head"><h2 class="trk-h">Questions</h2>
+        <label class="daytype">Topic <select id="trkTopic"></select></label></div>
+      <div class="sheet" id="trkQs"></div>
+    </div>
+  </section>
 
   <section id="view-tutor" role="tabpanel" aria-labelledby="tab-tutor" class="panel" style="gap:16px" hidden>
     <p class="notice" id="tutorGate">Loading the tutor…</p>
@@ -893,7 +932,7 @@ function render(){
   $("allTime").textContent=Object.values(state.marks).reduce((a,o)=>a+Object.keys(o).length,0);
   let strip="";for(let n=TODAY-20;n<=TODAY;n++){const st=dayStatus(n);strip+=`<i class="${st==="none"?"":st}${n===TODAY?" today":""}" title="${key(n)}"></i>`}
   $("strip").innerHTML=strip;
-  renderProgress();
+  renderProgress();if(!$("view-tracker").hidden)renderTracker();
   if(window.fillTopics)window.fillTopics();
 }
 $("qs").addEventListener("click",e=>{const b=e.target.closest("button[data-reveal]");if(!b)return;revealed.add(key(view)+b.dataset.reveal);render();
@@ -917,7 +956,7 @@ function topicStats(){const by={};
   for(const d of days){const m=state.marks[d];for(const id in m){const e=m[id];if(!e||!e.t||!e.m)continue;
     const k=e.sub+"|"+e.t;(by[k]=by[k]||[]).push(e);
     const st=e.st||QSUB[id];if(st){const k2=k+"|"+st;(by[k2]=by[k2]||[]).push(e)}}}
-  const res={};for(const k in by){const last=by[k].slice(-6);const s=last.reduce((a,e)=>a+e.s,0),t=last.reduce((a,e)=>a+e.m,0);res[k]={r:s/t,n:by[k].length}}
+  const res={};for(const k in by){const last=by[k].slice(-6);const s=last.reduce((a,e)=>a+e.s,0),t=last.reduce((a,e)=>a+e.m,0);res[k]={r:s/t,n:by[k].length,s,t}}
   return res}
 function topicsOf(sub){if(sub==="philosophy")return PHIL_TOPICS.map(([t,p])=>({t,p})).sort((a,b)=>a.p-b.p);
   const seen=[];for(const q of BANK[sub].qs)if(!seen.includes(q[3]))seen.push(q[3]);return seen.map(t=>({t}))}
@@ -962,11 +1001,110 @@ function renderProgress(){
     pick.length?`<ol>${pick.map(w=>`<li><b>${esc(w.t)}</b> <span class="daytype">(${BANK[w.sub].name}) · ${w.b==="n"?"not tried yet":Math.round(100*w.r)+"%"}</span>${weakSub(w,st)}</li>`).join("")}</ol>`:`<p style="margin:0">Everything you've tried is green. Nice work.</p>`);
 }
 
+// ---- Tracker: spreadsheet-style view of what she's done on this site, per topic and per question
+let trkSub=null;
+const CONF={g:"Confident",a:"Getting there",r:"Not confident",n:"Not tried"};
+function trkLatest(){const L={},last={};for(const d of Object.keys(state.marks).sort()){const m=state.marks[d],dd=d.slice(0,10);for(const id in m){const e=m[id];if(!e||!e.m||!e.sub||!e.t)continue;
+  L[id]=Object.assign({},e,{d:dd,id});const k=e.sub+"|"+e.t;if(!last[k]||dd>last[k])last[k]=dd;const st=e.st||(window.QSUB||{})[id];if(st){const k2=k+"|"+st;if(!last[k2]||dd>last[k2])last[k2]=dd}}}
+  return {L,last}}
+const daysAgo=d=>Math.round((new Date(key(TODAY)+"T12:00:00")-new Date(d+"T12:00:00"))/864e5);
+const ukDate=d=>d?d.slice(8,10)+"/"+d.slice(5,7)+"/"+d.slice(0,4):"";
+function trkRows(sub,st,last){const rows=[];
+  for(const {t} of topicsOf(sub)){rows.push({name:t,lvl:0,t,x:st[sub+"|"+t],d:last[sub+"|"+t]});
+    for(const n of (sub==="philosophy"&&PHIL_SUBS[t])||[])rows.push({name:n,lvl:1,t,x:st[sub+"|"+t+"|"+n],d:last[sub+"|"+t+"|"+n]})}
+  return rows}
+function trkConf(x,d){const b=x?band(x.r):"n";return {b,txt:CONF[b],old:!!(d&&daysAgo(d)>14)}}
+function renderTracker(){
+  if(!trkSub)trkSub=state.subjects.includes("philosophy")?"philosophy":ORDER[0];
+  $("trkSubs").innerHTML=ORDER.map(s=>`<button type="button" class="chip" data-s="${s}" aria-pressed="${s===trkSub}">${BANK[s].board} ${BANK[s].name}</button>`).join("");
+  const st=topicStats(),{L,last}=trkLatest(),sub=trkSub;
+  let rows=trkRows(sub,st,last);const sort=$("trkSort").value;
+  if(sort!=="spec"){const groups=[];for(const r of rows){if(r.lvl===0)groups.push([r]);else groups[groups.length-1].push(r)}
+    const ord={r:0,a:1,n:2,g:3};
+    const cmp=sort==="weak"?(a,b)=>{const x=a.x?band(a.x.r):"n",y=b.x?band(b.x.r):"n";return ord[x]-ord[y]||((a.x?a.x.r:1)-(b.x?b.x.r:1))}:(a,b)=>(a.d||"0")<(b.d||"0")?-1:(a.d||"0")>(b.d||"0")?1:0;
+    groups.sort((g1,g2)=>cmp(g1[0],g2[0]));rows=groups.map(g=>[g[0]].concat(g.slice(1).sort(cmp))).flat()}
+  $("trkTopics").innerHTML=`<table><thead><tr><th>Topic</th><th>Last done</th><th>Days ago</th><th>Questions</th><th>Last 6 marks</th><th>%</th><th>Confidence</th></tr></thead><tbody>`+
+    rows.map(r=>{const c=trkConf(r.x,r.d);return `<tr class="${r.lvl?"sub":"top"}"><td>${esc(r.name)}</td><td class="dt">${r.d?ukDate(r.d):"–"}</td><td class="num">${r.d?daysAgo(r.d)+(c.old?'<span class="old">revisit</span>':""):"–"}</td><td class="num">${r.x?r.x.n:0}</td><td class="num">${r.x?r.x.s+"/"+r.x.t:"–"}</td><td class="num">${r.x?Math.round(100*r.x.r)+"%":"–"}</td><td class="cf ${c.b}">${c.txt}</td></tr>`}).join("")+`</tbody></table>`;
+  const sel=$("trkTopic"),cur=sel.dataset.sub===sub?sel.value:"";
+  sel.innerHTML=topicsOf(sub).map(({t})=>{const n=(st[sub+"|"+t]||{}).n||0;return `<option value="${esc(t)}">${esc(t)}${n?` (${n} done)`:""}</option>`}).join("");sel.dataset.sub=sub;
+  if(cur&&topicsOf(sub).some(o=>o.t===cur))sel.value=cur;
+  $("trkQs").innerHTML=trkQuestions(sub,sel.value,L);
+}
+function trkBankQs(sub,t,L){return BANK[sub].qs.map((q,i)=>({q,i,id:qid(sub,i)})).filter(o=>o.q[3]===t).map(o=>({text:o.q[0],m:o.q[2],st:o.q[4]||"",e:L[o.id]||null}))}
+function trkOther(sub,t,L){const ids=new Set(BANK[sub].qs.map((_,i)=>qid(sub,i)));
+  return Object.values(L).filter(e=>e.sub===sub&&e.t===t&&!ids.has(e.id)).sort((a,b)=>a.d<b.d?1:-1).map(e=>({text:e.q||"(question not recorded)",m:e.m,e,src:e.id.startsWith("claude:mock")?"Mock":e.id.startsWith("claude:")?"With Claude":"Tutor"}))}
+function trkDone(sub,t,L){const bank=trkBankQs(sub,t,L).filter(o=>o.e).map(o=>Object.assign(o,{src:o.e.tutor?"Tutor":"Daily paper"}));
+  return bank.concat(trkOther(sub,t,L)).sort((a,b)=>a.e.d<b.e.d?1:a.e.d>b.e.d?-1:0)}
+function trkQuestions(sub,t,L){const cell=o=>{const b=band(o.e.s/o.e.m);return `<td class="tq ${b}">${esc(o.text)}</td><td class="dt">${ukDate(o.e.d)}</td><td class="num">${o.e.s}/${o.e.m}</td>`};
+  const done=trkDone(sub,t,L);
+  if(!done.length)return `<p style="margin:0;padding:12px">You haven't marked any questions on this topic yet. They'll appear here, coloured by how you did, as soon as you do.</p>`;
+  if(sub==="philosophy"){const T=[3,5,12,25],cols=T.map(m=>done.filter(o=>o.m===m)),rest=done.filter(o=>!T.includes(o.m));const n=Math.max(...cols.map(c=>c.length));
+    let html=`<table class="grid"><colgroup>${T.map(()=>'<col style="width:14%"><col style="width:7.2%"><col style="width:3.8%">').join("")}</colgroup><thead><tr>${T.map((m,j)=>`<th class="${j?"gap":""}">${m} markers</th><th>Date done</th><th>X/${m}</th>`).join("")}</tr></thead><tbody>`;
+    for(let r=0;r<n;r++)html+="<tr>"+cols.map((c,j)=>c[r]?cell(c[r]).replace('<td class="tq','<td class="'+(j?"gap ":"")+'tq'):`<td class="${j?"gap":""}"></td><td></td><td></td>`).join("")+"</tr>";
+    html+="</tbody></table>";
+    if(rest.length)html+=`<table><caption>Other mark totals</caption><tbody>`+rest.map(o=>"<tr>"+cell(o)+"</tr>").join("")+"</tbody></table>";
+    return html}
+  return `<table><thead><tr><th>Question</th><th>Date done</th><th>Mark</th><th>Where</th></tr></thead><tbody>`+done.map(o=>"<tr>"+cell(o)+`<td class="dt">${o.src}</td></tr>`).join("")+"</tbody></table>"}
+$("trkSubs").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;trkSub=b.dataset.s;renderTracker()});
+$("trkSort").addEventListener("change",renderTracker);
+$("trkTopic").addEventListener("change",()=>{const{L}=trkLatest();$("trkQs").innerHTML=trkQuestions(trkSub,$("trkTopic").value,L)});
+
+// ---- Excel export (real .xlsx, built in the browser with no library)
+function xlsxBlob(sheets){
+  const X=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const col=i=>{let s="";i++;while(i){const r=(i-1)%26;s=String.fromCharCode(65+r)+s;i=Math.floor((i-1)/26)}return s};
+  const STY={h:1,r:2,a:3,g:4,w:5,pct:6,t:7,rs:8,as:9,gs:10};
+  const sheetXml=sh=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${sh.freeze||1}" topLeftCell="A${(sh.freeze||1)+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${sh.widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>`+
+    sh.rows.map((row,r)=>`<row r="${r+1}">`+row.map((c,j)=>{if(c==null||c==="")return"";const o=typeof c==="object"?c:{v:c};const s=o.s?` s="${STY[o.s]}"`:"";const ref=col(j)+(r+1);
+      if(o.v===""||o.v==null)return o.s?`<c r="${ref}"${s}/>`:"";return typeof o.v==="number"?`<c r="${ref}"${s}><v>${o.v}</v></c>`:`<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${X(o.v)}</t></is></c>`}).join("")+`</row>`).join("")+`</sheetData></worksheet>`;
+  const fill=c=>`<fill><patternFill patternType="solid"><fgColor rgb="${c}"/><bgColor indexed="64"/></patternFill></fill>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Aptos Narrow"/></font><font><b/><sz val="11"/><name val="Aptos Narrow"/></font><font><sz val="11"/><color rgb="FFFFFFFF"/><name val="Aptos Narrow"/></font></fonts>`+
+    `<fills count="9"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>${fill("FFD9D9D9")}${fill("FFFF0000")}${fill("FFFFC000")}${fill("FF00B050")}${fill("FFFBE4E1")}${fill("FFFDEBCF")}${fill("FFDFF3E8")}</fills>`+
+    `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="11">`+
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>`+
+    `<xf numFmtId="0" fontId="2" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="0" fontId="0" fillId="4" borderId="0" xfId="0" applyFill="1"/><xf numFmtId="0" fontId="2" fillId="5" borderId="0" xfId="0" applyFont="1" applyFill="1"/>`+
+    `<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>`+
+    `<xf numFmtId="0" fontId="0" fillId="6" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="7" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf numFmtId="0" fontId="0" fillId="8" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const files=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
+    ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${sheets.map((s,i)=>`<sheet name="${X(s.name.slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")}</sheets></workbook>`],
+    ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
+    ["xl/styles.xml",styles]].concat(sheets.map((s,i)=>["xl/worksheets/sheet"+(i+1)+".xml",sheetXml(s)]));
+  return new Blob([zipStore(files)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+function zipStore(files){const enc=new TextEncoder(),T=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}
+  const crc=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  const parts=[],cen=[];let off=0;
+  for(const [name,txt] of files){const nb=enc.encode(name),db=enc.encode(txt),c=crc(db);
+    const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,c,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(h.buffer),nb,db);
+    const e=new DataView(new ArrayBuffer(46));e.setUint32(0,0x02014b50,true);e.setUint16(4,20,true);e.setUint16(6,20,true);e.setUint16(8,0x0800,true);e.setUint32(16,c,true);e.setUint32(20,db.length,true);e.setUint32(24,db.length,true);e.setUint16(28,nb.length,true);e.setUint32(42,off,true);
+    cen.push(new Uint8Array(e.buffer),nb);off+=30+nb.length+db.length}
+  const cs=cen.reduce((a,b)=>a+b.length,0),end=new DataView(new ArrayBuffer(22));end.setUint32(0,0x06054b50,true);end.setUint16(8,files.length,true);end.setUint16(10,files.length,true);end.setUint32(12,cs,true);end.setUint32(16,off,true);
+  return new Blob(parts.concat(cen,[new Uint8Array(end.buffer)]))}
+function trackerSheets(){const st=topicStats(),{L,last}=trkLatest(),sheets=[],H=v=>({v,s:"h"}),F={g:"g",a:"a",r:"r"},SF={g:"gs",a:"as",r:"rs"};
+  for(const sub of ORDER){const nm=BANK[sub].name;
+    const rows=[["Topic","Subtopic","Last done","Days ago","Questions done","Score (last 6)","Out of","%","Confidence","Revisit?"].map(H)];
+    for(const r of trkRows(sub,st,last)){const c=trkConf(r.x,r.d);
+      rows.push([r.lvl?"":{v:r.name,s:"t"},r.lvl?r.name:"",ukDate(r.d||""),r.d?daysAgo(r.d):"",r.x?r.x.n:0,r.x?r.x.s:"",r.x?r.x.t:"",r.x?{v:Math.round(1000*r.x.r)/1000,s:"pct"}:"",{v:c.txt,s:F[c.b]},c.old?"Yes, over 2 weeks":""])}
+    sheets.push({name:nm+" topics",widths:[44,40,12,9,10,13,8,7,15,18],rows});
+    const q=[];const cellQ=o=>[{v:o.text,s:SF[band(o.e.s/o.e.m)]},ukDate(o.e.d),o.e.s];
+    if(sub==="philosophy"){const T=[3,5,12,25];q.push(T.flatMap(m=>[H(m+" markers"),H("Date done"),H("X/"+m)]));
+      for(const {t} of topicsOf(sub)){const done=trkDone(sub,t,L);if(!done.length)continue;
+        q.push([{v:t,s:"t"}]);const cols=T.map(m=>done.filter(o=>o.m===m));
+        for(let r=0;r<Math.max(...cols.map(c=>c.length));r++)q.push(cols.flatMap(c=>c[r]?cellQ(c[r]):["","",""]));q.push([])}
+      sheets.push({name:nm+" questions",widths:[48,11,6,48,11,6,48,11,6,48,11,6],rows:q})}
+    else{q.push(["Topic","Question","Date done","Mark","Out of","Where"].map(H));
+      for(const {t} of topicsOf(sub))for(const o of trkDone(sub,t,L))q.push([t].concat(cellQ(o),[o.m,o.src]));
+      sheets.push({name:nm+" questions",widths:[18,70,11,6,7,12],rows:q})}}
+  return sheets}
+$("trkXlsx").addEventListener("click",()=>{const b=xlsxBlob(trackerSheets()),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="Revision tracker "+key(TODAY)+".xlsx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)});
+
 // ---- Tabs
-function showTab(name){const tabs=["today","progress","tutor"];if(!tabs.includes(name))name="today";
+function showTab(name){const tabs=["today","progress","tracker","tutor"];if(!tabs.includes(name))name="today";
   for(const t of tabs){$("view-"+t).hidden=t!==name;$("tab-"+t).setAttribute("aria-selected",String(t===name))}
-  document.querySelector("h1").textContent=({today:"Today's revision paper",progress:"Your topic ratings",tutor:"Revise with the tutor"})[name]}
-for(const t of ["today","progress","tutor"])$("tab-"+t).onclick=()=>{location.hash=t};
+  document.querySelector("h1").textContent=({today:"Today's revision paper",progress:"Your topic ratings",tracker:"Your revision tracker",tutor:"Revise with the tutor"})[name];
+  document.body.classList.toggle("wide",name==="tracker");if(name==="tracker")renderTracker()}
+for(const t of ["today","progress","tracker","tutor"])$("tab-"+t).onclick=()=>{location.hash=t};
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1));
 
