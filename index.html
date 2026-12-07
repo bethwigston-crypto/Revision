@@ -102,6 +102,18 @@ body.wide .wrap{max-width:1180px}
 .sheet table.grid{min-width:1120px;table-layout:fixed}
 .sheet .gap{border-left:2px solid var(--muted)}
 .sheet caption{caption-side:top;text-align:left;padding:8px 10px;font-weight:600}
+.ul-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ul-list,.ul-sec{display:flex;flex-direction:column;gap:6px}
+.ul-l{display:flex;gap:10px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.ul-l input{width:20px;height:20px;margin-top:2px;accent-color:var(--good);flex:none}
+.ul-l span{display:flex;flex-direction:column;min-width:0}.ul-l b{font-weight:600}.ul-l small{color:var(--muted);font-size:.78rem}
+.ul-l.done{background:var(--good-soft);border-color:var(--good)}
+.ul-c{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ul-c summary{cursor:pointer}.ul-c[open] summary{margin-bottom:10px}
+.ul-sec{margin:0 0 12px}.ul-sh{font-weight:600;font-size:.85rem;margin:4px 0}
+.ul-due{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.uhint{font-size:.8rem;color:var(--muted);margin-top:6px}.uhint b{color:var(--ink);font-weight:600}
+.locked{background:var(--warn-soft);color:var(--warn-ink);border-radius:10px;padding:12px 14px;margin:12px 18px;font-size:.9rem}
 .rag-sub{display:flex;flex-direction:column;gap:8px}
 .rag-sub h2{font-family:var(--f-display);font-size:1.2rem;margin:0}
 .rag-sub h3{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0;font-weight:600}
@@ -187,6 +199,7 @@ ul.done .dm{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-num
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-today" aria-controls="view-today" type="button">Today's paper</button>
     <button class="tab" role="tab" id="tab-progress" aria-controls="view-progress" type="button">Progress</button>
+    <button class="tab" role="tab" id="tab-uplearn" aria-controls="view-uplearn" type="button">Uplearn</button>
     <button class="tab" role="tab" id="tab-tracker" aria-controls="view-tracker" type="button">Tracker</button>
     <button class="tab" role="tab" id="tab-tutor" aria-controls="view-tutor" type="button">Tutor</button>
   </div>
@@ -216,6 +229,8 @@ ul.done .dm{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-num
     <div id="rag" class="panel" style="gap:24px"></div>
     <p class="daytype" style="margin:0">Ratings use your last 6 marked questions in each topic, so they move up as you improve.</p>
   </section>
+
+  <section id="view-uplearn" role="tabpanel" aria-labelledby="tab-uplearn" class="panel" style="gap:18px" hidden><div id="ulBody" class="panel" style="gap:18px"></div></section>
 
   <section id="view-tracker" role="tabpanel" aria-labelledby="tab-tracker" class="panel" style="gap:18px" hidden>
     <div class="trk-top">
@@ -271,159 +286,159 @@ ul.done .dm{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-num
 // Each question: [question, mark scheme, marks, topic]
 const BANK = {
   maths: {name:"Maths", board:"Edexcel", qs:[
-    ["Differentiate y = x³ sin x.","dy/dx = 3x² sin x + x³ cos x (product rule).",3,"Differentiation"],
-    ["Find ∫ 1/(2x + 1) dx.","½ ln|2x + 1| + c",2,"Integration"],
-    ["A geometric series has first term 12 and common ratio ⅓. Find its sum to infinity.","S∞ = a/(1 − r) = 12 ÷ ⅔ = 18",2,"Sequences and series"],
-    ["Solve 2ˣ = 7, giving x to 3 significant figures.","x = ln 7 / ln 2 = 2.81",2,"Exponentials and logarithms"],
-    ["Write 3 sin x + 4 cos x in the form R sin(x + α), with R > 0 and 0 < α < 90°.","R = √(3² + 4²) = 5. tan α = 4/3 so α = 53.1°. So 5 sin(x + 53.1°).",4,"Trigonometry"],
-    ["Find the coefficient of x³ in the expansion of (1 + 2x)⁵.","⁵C₃ × 2³ = 10 × 8 = 80",2,"Sequences and series"],
-    ["Differentiate y = ln(cos x).","dy/dx = −sin x / cos x = −tan x (chain rule).",2,"Differentiation"],
-    ["Find the coordinates of the stationary point of y = x² − 6x + 5 and state its nature.","dy/dx = 2x − 6 = 0 gives x = 3, y = −4. d²y/dx² = 2 > 0, so (3, −4) is a minimum.",3,"Differentiation"],
-    ["Find the equation of the tangent to y = x² + 1 at the point (2, 5).","Gradient = 2x = 4. y − 5 = 4(x − 2), so y = 4x − 3.",3,"Differentiation"],
-    ["Prove by contradiction that √2 is irrational.","Assume √2 = a/b with a, b integers with no common factor. Then a² = 2b², so a² is even, so a is even: a = 2k. Then 4k² = 2b², so b² = 2k² and b is even. Both even contradicts no common factor, so √2 is irrational.",4,"Proof"],
-    ["Find ∫ x eˣ dx.","Integration by parts with u = x, dv/dx = eˣ: x eˣ − ∫ eˣ dx = x eˣ − eˣ + c",3,"Integration"],
-    ["Express (3x + 5)/((x + 1)(x + 3)) in partial fractions.","A/(x + 1) + B/(x + 3). x = −1: 2 = 2A so A = 1. x = −3: −4 = −2B so B = 2. Answer 1/(x + 1) + 2/(x + 3).",3,"Algebra and functions"],
-    ["A curve has parametric equations x = t², y = 2t. Find dy/dx in terms of t.","dy/dx = (dy/dt)/(dx/dt) = 2/(2t) = 1/t",2,"Differentiation"],
-    ["Find the sum of the first 20 terms of the arithmetic series 3 + 7 + 11 + …","a = 3, d = 4. S₂₀ = 20/2 × (2×3 + 19×4) = 10 × 82 = 820",2,"Sequences and series"],
-    ["Solve sin 2x = sin x for 0 ≤ x ≤ 360°.","2 sin x cos x − sin x = 0, so sin x (2 cos x − 1) = 0. sin x = 0 gives 0°, 180°, 360°. cos x = ½ gives 60°, 300°.",4,"Trigonometry"],
-    ["Write down the Newton–Raphson formula.","xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)",1,"Numerical methods"],
-    ["Find the magnitude of the vector 2i + 3j − 6k.","√(4 + 9 + 36) = √49 = 7",2,"Vectors"],
-    ["X ~ B(10, 0.3). Find P(X = 2) to 4 decimal places.","¹⁰C₂ × 0.3² × 0.7⁸ = 45 × 0.09 × 0.05765 = 0.2335",2,"Statistical distributions"],
-    ["X ~ N(50, 4²). Find P(X > 58).","z = (58 − 50)/4 = 2. P(Z > 2) = 1 − 0.9772 = 0.0228",2,"Statistical distributions"],
-    ["You want to test whether a coin is biased towards heads. Write suitable hypotheses.","H₀: p = 0.5, H₁: p > 0.5, where p is the probability of getting a head. (One-tailed test.)",2,"Hypothesis testing"],
-    ["P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2. Find P(A | B) and say whether A and B are independent.","P(A | B) = 0.2/0.5 = 0.4. This equals P(A) (and P(A)P(B) = 0.2 = P(A ∩ B)), so A and B are independent.",3,"Probability"],
-    ["Which two years of weather data does the Edexcel large data set cover?","1987 and 2015 (May to October), from UK and overseas weather stations.",1,"Data presentation and interpretation"],
-    ["A particle has initial velocity 4 m s⁻¹ and constant acceleration 2 m s⁻². Find its velocity and displacement after 3 s.","v = u + at = 4 + 6 = 10 m s⁻¹. s = ut + ½at² = 12 + 9 = 21 m.",3,"Kinematics"],
-    ["A 5 kg box on a horizontal floor is pulled by a horizontal 20 N force against a 5 N frictional force. Find its acceleration.","F = ma: 20 − 5 = 5a, so a = 3 m s⁻².",2,"Forces and Newton's laws"],
-    ["A uniform rod of length 4 m and mass 10 kg rests horizontally on two supports at its ends. Find the reaction at each support. (g = 9.8 m s⁻²)","By symmetry each reaction is half the weight: 10 × 9.8 ÷ 2 = 49 N.",2,"Moments"],
-    ["A ball is thrown horizontally at 10 m s⁻¹ from a height of 4.9 m. How far does it travel horizontally before landing? (g = 9.8 m s⁻²)","Vertically: 4.9 = ½ × 9.8 × t², so t = 1 s. Horizontally: 10 × 1 = 10 m.",3,"Kinematics"],
-    ["Write the inequality linking friction F, the coefficient of friction μ and the normal reaction R. When does equality hold?","F ≤ μR. F = μR when friction is limiting, that is when the object is on the point of moving or is moving.",2,"Forces and Newton's laws"],
-    ["Prove that the sum of any three consecutive integers is divisible by 3.", "n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1), which is a multiple of 3.", 3, "Proof"],
-    ["Prove that n² − n is even for every integer n.", "n² − n = n(n − 1), the product of two consecutive integers. One of them must be even, so the product is even.", 3, "Proof"],
-    ["Disprove by counter-example: 'n² + n + 41 is prime for every positive integer n.'", "n = 40: 1600 + 40 + 41 = 1681 = 41², which is not prime.", 2, "Proof"],
-    ["Prove by contradiction that there are infinitely many prime numbers.", "Assume finitely many primes p₁, …, pₙ. Let N = p₁p₂…pₙ + 1. N leaves remainder 1 when divided by every pᵢ, so none divides it; so N is prime or has a prime factor not in the list. Contradiction, so there are infinitely many primes.", 4, "Proof"],
-    ["Prove that (n + 3)² − (n − 3)² is a multiple of 12 for every integer n.", "(n² + 6n + 9) − (n² − 6n + 9) = 12n, which is a multiple of 12.", 2, "Proof"],
-    ["Simplify (x² − 9)/(x² + x − 6).", "(x − 3)(x + 3)/((x + 3)(x − 2)) = (x − 3)/(x − 2).", 2, "Algebra and functions"],
-    ["f(x) = 2x + 3 and g(x) = x². Find fg(x) and gf(x).", "fg(x) = f(x²) = 2x² + 3. gf(x) = g(2x + 3) = (2x + 3)².", 2, "Algebra and functions"],
-    ["Find the inverse of f(x) = (3x − 1)/2.", "y = (3x − 1)/2 → 2y = 3x − 1 → x = (2y + 1)/3. So f⁻¹(x) = (2x + 1)/3.", 2, "Algebra and functions"],
-    ["Solve |2x − 3| = 5.", "2x − 3 = 5 → x = 4, or 2x − 3 = −5 → x = −1.", 2, "Algebra and functions"],
-    ["Show that (x − 2) is a factor of x³ − 3x² − 4x + 12, then factorise it fully.", "f(2) = 8 − 12 − 8 + 12 = 0, so (x − 2) is a factor (factor theorem). Dividing: (x − 2)(x² − x − 6) = (x − 2)(x − 3)(x + 2).", 4, "Algebra and functions"],
-    ["Solve the inequality x² − 5x + 6 < 0.", "(x − 2)(x − 3) < 0, so 2 < x < 3.", 2, "Algebra and functions"],
-    ["Describe the transformation that maps y = f(x) onto y = f(x − 2) + 3.", "A translation by the vector (2, 3): 2 right and 3 up.", 1, "Algebra and functions"],
-    ["Find the equation of the line through (1, 4) and (3, 10) in the form y = mx + c.", "m = (10 − 4)/(3 − 1) = 3. 4 = 3(1) + c so c = 1. y = 3x + 1.", 2, "Coordinate geometry"],
-    ["Find the equation of the line perpendicular to y = 2x − 1 that passes through (4, 3).", "Perpendicular gradient = −½. y − 3 = −½(x − 4), so y = −½x + 5.", 3, "Coordinate geometry"],
-    ["A circle has equation x² + y² − 6x + 4y − 12 = 0. Find its centre and radius.", "Complete the square: (x − 3)² + (y + 2)² = 12 + 9 + 4 = 25. Centre (3, −2), radius 5.", 3, "Coordinate geometry"],
-    ["Find the cartesian equation of the curve x = 2t + 1, y = t².", "t = (x − 1)/2, so y = (x − 1)²/4.", 2, "Coordinate geometry"],
-    ["Find the points where the line y = x + 1 meets the circle x² + y² = 13.", "x² + (x + 1)² = 13 → 2x² + 2x − 12 = 0 → x² + x − 6 = 0 → x = 2 or x = −3. Points (2, 3) and (−3, −2).", 4, "Coordinate geometry"],
-    ["u₁ = 2 and uₙ₊₁ = 3uₙ − 1. Find u₂, u₃ and u₄.", "u₂ = 5, u₃ = 14, u₄ = 41.", 2, "Sequences and series"],
-    ["Find the first three terms of the binomial expansion of (1 + 3x)^(−½) in ascending powers of x, and state the values of x for which it is valid.", "1 + (−½)(3x) + (−½)(−3/2)/2 × (3x)² = 1 − (3/2)x + (27/8)x². Valid for |3x| < 1, i.e. |x| < 1/3.", 4, "Sequences and series"],
-    ["Evaluate Σ (2r + 1) from r = 1 to 10.", "2 × (1 + 2 + … + 10) + 10 = 2 × 55 + 10 = 120.", 2, "Sequences and series"],
-    ["The second term of a geometric sequence is 6 and the fifth term is 162. Find the first term and the common ratio.", "ar = 6, ar⁴ = 162 → r³ = 27 → r = 3, a = 2.", 3, "Sequences and series"],
-    ["Convert 150° to radians, and find the arc length of a sector of radius 6 cm with that angle.", "150° = 5π/6 rad. Arc length = rθ = 6 × 5π/6 = 5π ≈ 15.7 cm.", 3, "Trigonometry"],
-    ["Show that tan x + cot x ≡ 2 cosec 2x.", "tan x + cot x = (sin²x + cos²x)/(sin x cos x) = 1/(sin x cos x) = 1/(½ sin 2x) = 2/sin 2x = 2 cosec 2x.", 3, "Trigonometry"],
-    ["For a small angle θ in radians, write down approximations for sin θ, cos θ and tan θ.", "sin θ ≈ θ, cos θ ≈ 1 − θ²/2, tan θ ≈ θ.", 2, "Trigonometry"],
-    ["Solve 2cos²x + 3sin x = 3 for 0 ≤ x ≤ 360°.", "2(1 − sin²x) + 3sin x = 3 → 2sin²x − 3sin x + 1 = 0 → (2sin x − 1)(sin x − 1) = 0. sin x = ½: x = 30°, 150°. sin x = 1: x = 90°.", 5, "Trigonometry"],
-    ["Write down the exact values of sin 60°, cos 45° and tan 30°.", "sin 60° = √3/2, cos 45° = √2/2 (1/√2), tan 30° = √3/3 (1/√3).", 2, "Trigonometry"],
-    ["Solve log₂x + log₂(x − 2) = 3.", "log₂(x(x − 2)) = 3 → x² − 2x = 8 → (x − 4)(x + 2) = 0. x = 4 (x = −2 rejected, as log of a negative is undefined).", 3, "Exponentials and logarithms"],
-    ["Write 2 log 5 + log 4 as a single logarithm, and evaluate it when the base is 10.", "log 25 + log 4 = log 100 = 2.", 2, "Exponentials and logarithms"],
-    ["A population is modelled by P = 200e^(0.05t). Find P when t = 10, and the value of t when P = 600.", "P = 200e^0.5 ≈ 330. 600 = 200e^(0.05t) → e^(0.05t) = 3 → t = 20 ln 3 ≈ 22.0.", 3, "Exponentials and logarithms"],
-    ["Solve e^(2x) − 5eˣ + 6 = 0.", "Let u = eˣ: u² − 5u + 6 = 0 → u = 2 or 3. x = ln 2 or x = ln 3.", 3, "Exponentials and logarithms"],
-    ["Explain how taking logs turns y = axⁿ into a straight-line graph.", "log y = n log x + log a. Plotting log y against log x gives a straight line with gradient n and intercept log a.", 2, "Exponentials and logarithms"],
-    ["Differentiate y = (3x² + 1)⁵.", "Chain rule: dy/dx = 5(3x² + 1)⁴ × 6x = 30x(3x² + 1)⁴.", 2, "Differentiation"],
-    ["Differentiate y = eˣ/(x + 1).", "Quotient rule: dy/dx = (eˣ(x + 1) − eˣ)/(x + 1)² = xeˣ/(x + 1)².", 3, "Differentiation"],
-    ["Find dy/dx in terms of x and y for x² + y² = 4xy.", "2x + 2y dy/dx = 4y + 4x dy/dx → dy/dx(2y − 4x) = 4y − 2x → dy/dx = (2y − x)/(y − 2x).", 4, "Differentiation"],
-    ["Differentiate f(x) = x² from first principles.", "f′(x) = lim h→0 ((x + h)² − x²)/h = lim h→0 (2xh + h²)/h = lim h→0 (2x + h) = 2x.", 3, "Differentiation"],
-    ["Find ∫ (3x² − 4x + 5) dx.", "x³ − 2x² + 5x + c.", 2, "Integration"],
-    ["Evaluate ∫ cos x dx from 0 to π/2.", "[sin x] from 0 to π/2 = 1 − 0 = 1.", 2, "Integration"],
-    ["Use the substitution u = x² + 1 to find ∫ 2x(x² + 1)³ dx.", "du = 2x dx, so ∫ u³ du = u⁴/4 + c = (x² + 1)⁴/4 + c.", 3, "Integration"],
-    ["Find the area of the region enclosed by y = x² and y = 4.", "Intersections x = ±2. Area = ∫ (4 − x²) dx from −2 to 2 = [4x − x³/3] = (8 − 8/3) − (−8 + 8/3) = 32/3.", 4, "Integration"],
-    ["Solve dy/dx = 2xy, given that y = 3 when x = 0.", "Separate: ∫ 1/y dy = ∫ 2x dx → ln y = x² + c. y = Ae^(x²); y = 3 at x = 0 gives A = 3, so y = 3e^(x²).", 4, "Integration"],
-    ["Show that f(x) = x³ − 2x − 5 has a root between x = 2 and x = 3.", "f(2) = −1 < 0 and f(3) = 16 > 0. f is continuous and there is a change of sign, so there is a root between 2 and 3.", 2, "Numerical methods"],
-    ["Apply one iteration of the Newton–Raphson method to f(x) = x³ − 2x − 5, starting from x₀ = 2.", "f′(x) = 3x² − 2, f(2) = −1, f′(2) = 10. x₁ = 2 − (−1)/10 = 2.1.", 3, "Numerical methods"],
-    ["Use the trapezium rule with 4 strips to estimate ∫ x² dx from 0 to 2, and say whether it is an over- or under-estimate.", "h = 0.5; y = 0, 0.25, 1, 2.25, 4. Estimate = 0.5/2 × [0 + 4 + 2(0.25 + 1 + 2.25)] = 0.25 × 11 = 2.75. Overestimate, as the curve is convex (exact value 8/3).", 4, "Numerical methods"],
-    ["Give one reason why the iteration xₙ₊₁ = g(xₙ) might fail to find a root.", "If |g′(x)| > 1 near the root, the iteration diverges (the cobweb or staircase moves away from the root).", 1, "Numerical methods"],
-    ["a = 3i − 4j. Find a unit vector in the direction of a.", "|a| = 5, so the unit vector is (3i − 4j)/5 = 0.6i − 0.8j.", 2, "Vectors"],
-    ["A is (1, 2, 3) and B is (4, 6, 3). Find the vector AB and the distance AB.", "AB = 3i + 4j + 0k. |AB| = √(9 + 16) = 5.", 2, "Vectors"],
-    ["Find the angle between the vector 3i + 4j and the positive x-axis.", "tan θ = 4/3, θ = 53.1°.", 2, "Vectors"],
-    ["P, Q and R have position vectors i + j, 3i + 4j and 7i + 10j. Show that they are collinear.", "PQ = 2i + 3j and QR = 4i + 6j = 2PQ. So PQ and QR are parallel and share the point Q, so P, Q and R are collinear.", 3, "Vectors"],
-    ["Define population, sample and sampling frame.", "Population: the whole set of items of interest. Sample: a selection of items from the population. Sampling frame: a list of the sampling units (members of the population) that can be sampled.", 3, "Statistical sampling"],
-    ["Describe how to take a simple random sample of 30 students from a school of 600.", "Number the students 1 to 600 (sampling frame); use a random number generator to pick 30 different numbers, ignoring repeats; select those students.", 2, "Statistical sampling"],
-    ["Give one advantage and one disadvantage of opportunity sampling.", "Advantage: quick, easy and cheap. Disadvantage: unlikely to be representative, so may be biased.", 2, "Statistical sampling"],
-    ["Explain the difference between stratified sampling and quota sampling.", "Stratified: the population is split into groups (strata) and a random sample is taken from each, in proportion to its size. Quota: the interviewer chooses people (not randomly) until a quota for each group is filled.", 2, "Statistical sampling"],
-    ["A school has 300 Year 12 and 200 Year 13 students. How many of each should be in a stratified sample of 40?", "Year 12: 300/500 × 40 = 24. Year 13: 200/500 × 40 = 16.", 2, "Statistical sampling"],
-    ["For the data 3, 5, 7, 8, 12, 15, 40, find the median and interquartile range, and decide whether 40 is an outlier using the 1.5 × IQR rule.", "Median = 8. Q₁ = 5, Q₃ = 15, IQR = 10. Upper limit = 15 + 1.5 × 10 = 30. 40 > 30, so 40 is an outlier.", 4, "Data presentation and interpretation"],
-    ["In a histogram, what does the area of each bar represent? A class from 10 to 20 has frequency 30. Find its frequency density.", "Area is proportional to frequency. Frequency density = 30 ÷ 10 = 3.", 2, "Data presentation and interpretation"],
-    ["n = 10, Σx = 120 and Σx² = 1600. Find the mean and standard deviation.", "Mean = 12. Variance = 1600/10 − 12² = 16. Standard deviation = 4.", 3, "Data presentation and interpretation"],
-    ["What does a product moment correlation coefficient of −0.92 tell you, and does it show causation?", "A strong negative linear correlation between the two variables. It doesn't show that one causes the other.", 2, "Data presentation and interpretation"],
-    ["Why should you be careful about extrapolating with a regression line?", "The relationship may not hold outside the range of the data, so predictions there are unreliable.", 1, "Data presentation and interpretation"],
-    ["A and B are mutually exclusive, with P(A) = 0.3 and P(B) = 0.45. Find P(A ∪ B).", "P(A ∪ B) = 0.3 + 0.45 = 0.75.", 1, "Probability"],
-    ["Two fair dice are rolled. Find the probability that the total is 7.", "6 outcomes out of 36: 1/6.", 2, "Probability"],
-    ["A bag has 5 red and 3 blue counters. Two are taken without replacement. Find P(both red).", "5/8 × 4/7 = 20/56 = 5/14.", 2, "Probability"],
-    ["P(A) = 0.5, P(B) = 0.4 and P(A ∪ B) = 0.7. Find P(A ∩ B) and P(A′ ∩ B).", "P(A ∩ B) = 0.5 + 0.4 − 0.7 = 0.2. P(A′ ∩ B) = 0.4 − 0.2 = 0.2.", 3, "Probability"],
-    ["State the conditions for a binomial distribution to be a suitable model.", "A fixed number of trials; each trial has two outcomes (success or failure); trials are independent; the probability of success is constant.", 2, "Statistical distributions"],
-    ["X ~ B(20, 0.4). Find P(X ≤ 5).", "0.1256 (calculator, cumulative binomial).", 2, "Statistical distributions"],
-    ["X is normally distributed. Roughly what percentage of values lie within 1 and within 2 standard deviations of the mean?", "About 68% within 1 standard deviation and about 95% within 2.", 2, "Statistical distributions"],
-    ["X ~ N(30, σ²) and P(X < 35) = 0.8413. Find σ.", "P(Z < z) = 0.8413 gives z = 1. (35 − 30)/σ = 1, so σ = 5.", 3, "Statistical distributions"],
-    ["When can B(n, p) be approximated by a normal distribution, and what are the parameters?", "When n is large and p is close to 0.5. Use N(np, np(1 − p)), with a continuity correction.", 3, "Statistical distributions"],
-    ["Define the significance level and the critical region of a hypothesis test.", "Significance level: the probability of rejecting H₀ when it is true (the threshold for rejecting). Critical region: the set of values of the test statistic that lead to rejecting H₀.", 2, "Hypothesis testing"],
-    ["A coin is flipped 20 times and lands heads 15 times. Test at the 5% level whether it is biased towards heads.", "H₀: p = 0.5, H₁: p > 0.5. X ~ B(20, 0.5). P(X ≥ 15) = 0.0207 < 0.05, so reject H₀. There is evidence the coin is biased towards heads.", 5, "Hypothesis testing"],
-    ["X ~ B(10, 0.5). Find the critical region for H₁: p < 0.5 at the 5% level.", "P(X ≤ 1) = 0.0107 < 0.05 but P(X ≤ 2) = 0.0547 > 0.05. Critical region: X ≤ 1.", 3, "Hypothesis testing"],
-    ["How do you test whether a sample correlation coefficient shows correlation in the population?", "H₀: ρ = 0; H₁: ρ ≠ 0 (or ρ > 0 / ρ < 0). Compare r with the critical value for the sample size and significance level. If r is beyond it, reject H₀.", 2, "Hypothesis testing"],
-    ["A sample of 25 is taken from N(μ, 4²) and gives x̄ = 51.2. Test H₀: μ = 50 against H₁: μ > 50 at the 5% level.", "Under H₀, X̄ ~ N(50, 4²/25). z = (51.2 − 50)/(4/5) = 1.5 < 1.645 (or P(X̄ ≥ 51.2) = 0.0668 > 0.05). Don't reject H₀: not enough evidence that μ > 50.", 4, "Hypothesis testing"],
-    ["State the SI units of force, velocity and acceleration.", "Force: newtons (N). Velocity: m s⁻¹. Acceleration: m s⁻².", 2, "Quantities and units in mechanics"],
-    ["Express 1 newton in base SI units.", "1 N = 1 kg m s⁻².", 1, "Quantities and units in mechanics"],
-    ["What is the difference between a scalar and a vector quantity? Give an example of each.", "A scalar has magnitude only (e.g. speed, distance, mass). A vector has magnitude and direction (e.g. velocity, displacement, force).", 2, "Quantities and units in mechanics"],
-    ["What does modelling an object as a particle assume?", "Its mass is concentrated at a single point, so its size and rotation can be ignored (often also no air resistance).", 1, "Quantities and units in mechanics"],
-    ["List the five suvat equations.", "v = u + at; s = ut + ½at²; s = vt − ½at²; v² = u² + 2as; s = ½(u + v)t.", 2, "Kinematics"],
-    ["On a velocity–time graph, what do the gradient and the area under the graph represent?", "Gradient: acceleration. Area: displacement.", 2, "Kinematics"],
-    ["A particle moves with v = 3t² − 4t m s⁻¹. Find its acceleration at t = 2 and its displacement between t = 0 and t = 2.", "a = dv/dt = 6t − 4 = 8 m s⁻². s = ∫ (3t² − 4t) dt from 0 to 2 = [t³ − 2t²] = 8 − 8 = 0 m.", 4, "Kinematics"],
-    ["A stone is dropped from rest from a height of 20 m. How long does it take to hit the ground? (g = 9.8 m s⁻²)", "s = ½gt² → 20 = 4.9t² → t = 2.02 s.", 2, "Kinematics"],
-    ["A projectile is launched from the ground at 20 m s⁻¹ at 30° above the horizontal. Find its time of flight. (g = 9.8 m s⁻²)", "Vertical component = 20 sin 30° = 10 m s⁻¹. 0 = 10t − 4.9t² → t = 10/4.9 = 2.04 s.", 3, "Kinematics"],
-    ["Particles of mass 3 kg and 2 kg are joined by a light inextensible string over a smooth pulley. Find their acceleration. (g = 9.8 m s⁻²)", "3g − T = 3a and T − 2g = 2a. Adding: g = 5a, so a = 1.96 m s⁻².", 3, "Forces and Newton's laws"],
-    ["A block rests on a rough plane inclined at 30° and is on the point of slipping. Find the coefficient of friction.", "Along the plane: F = mg sin 30°. Perpendicular: R = mg cos 30°. Limiting friction F = μR, so μ = tan 30° = 0.577.", 3, "Forces and Newton's laws"],
-    ["State Newton's three laws of motion.", "1: An object stays at rest or moves with constant velocity unless a resultant force acts. 2: F = ma. 3: When A exerts a force on B, B exerts an equal and opposite force on A.", 3, "Forces and Newton's laws"],
-    ["Find the resultant of the forces (3i + 4j) N and (2i − 7j) N, and its magnitude.", "5i − 3j N. Magnitude = √34 ≈ 5.83 N.", 2, "Forces and Newton's laws"],
-    ["A 2 kg parcel is in a lift accelerating upwards at 1.2 m s⁻². Find the reaction force on the parcel from the floor. (g = 9.8 m s⁻²)", "R − 2g = 2 × 1.2 → R = 19.6 + 2.4 = 22 N.", 2, "Forces and Newton's laws"],
-    ["Define the moment of a force about a point.", "Force × perpendicular distance from the point to the line of action of the force.", 1, "Moments"],
-    ["A uniform plank 6 m long with mass 20 kg rests on supports at A (one end) and at C, 4 m from A. Find the reaction at each support. (g = 9.8 m s⁻²)", "Weight acts at 3 m from A. Moments about A: 4R_C = 20g × 3 → R_C = 15g = 147 N. Resolving: R_A = 20g − 15g = 5g = 49 N.", 4, "Moments"],
-    ["A rod rests on two supports and is on the point of tilting about one of them. What can you say about the other support?", "The reaction at the other support is zero.", 1, "Moments"],
-    ["A uniform beam 3 m long with weight 60 N is hinged at a wall and held horizontally by a vertical rope at its free end. Find the tension in the rope.", "Moments about the hinge: T × 3 = 60 × 1.5 → T = 30 N.", 2, "Moments"]
+    ["Differentiate y = x³ sin x.", "dy/dx = 3x² sin x + x³ cos x (product rule).", 3, "Differentiation", "The Chain, Product and Quotient Rules"],
+    ["Find ∫ 1/(2x + 1) dx.", "½ ln|2x + 1| + c", 2, "Integration", "Integrating More Functions"],
+    ["A geometric series has first term 12 and common ratio ⅓. Find its sum to infinity.", "S∞ = a/(1 − r) = 12 ÷ ⅔ = 18", 2, "Sequences and series", "Geometric Series"],
+    ["Solve 2ˣ = 7, giving x to 3 significant figures.", "x = ln 7 / ln 2 = 2.81", 2, "Exponentials and logarithms", "Log Laws"],
+    ["Write 3 sin x + 4 cos x in the form R sin(x + α), with R > 0 and 0 < α < 90°.", "R = √(3² + 4²) = 5. tan α = 4/3 so α = 53.1°. So 5 sin(x + 53.1°).", 4, "Trigonometry", "Simplifying asin(x)+bcos(x)"],
+    ["Find the coefficient of x³ in the expansion of (1 + 2x)⁵.", "⁵C₃ × 2³ = 10 × 8 = 80", 2, "Sequences and series", "Binomial Expansion"],
+    ["Differentiate y = ln(cos x).", "dy/dx = −sin x / cos x = −tan x (chain rule).", 2, "Differentiation", "The Chain, Product and Quotient Rules"],
+    ["Find the coordinates of the stationary point of y = x² − 6x + 5 and state its nature.", "dy/dx = 2x − 6 = 0 gives x = 3, y = −4. d²y/dx² = 2 > 0, so (3, −4) is a minimum.", 3, "Differentiation", "Differentiation Basics"],
+    ["Find the equation of the tangent to y = x² + 1 at the point (2, 5).", "Gradient = 2x = 4. y − 5 = 4(x − 2), so y = 4x − 3.", 3, "Differentiation", "Differentiation Basics"],
+    ["Prove by contradiction that √2 is irrational.", "Assume √2 = a/b with a, b integers with no common factor. Then a² = 2b², so a² is even, so a is even: a = 2k. Then 4k² = 2b², so b² = 2k² and b is even. Both even contradicts no common factor, so √2 is irrational.", 4, "Proof", "Mathematical Proof"],
+    ["Find ∫ x eˣ dx.", "Integration by parts with u = x, dv/dx = eˣ: x eˣ − ∫ eˣ dx = x eˣ − eˣ + c", 3, "Integration", "Integration by Parts"],
+    ["Express (3x + 5)/((x + 1)(x + 3)) in partial fractions.", "A/(x + 1) + B/(x + 3). x = −1: 2 = 2A so A = 1. x = −3: −4 = −2B so B = 2. Answer 1/(x + 1) + 2/(x + 3).", 3, "Algebra and functions", "Partial Fractions"],
+    ["A curve has parametric equations x = t², y = 2t. Find dy/dx in terms of t.", "dy/dx = (dy/dt)/(dx/dt) = 2/(2t) = 1/t", 2, "Differentiation", "Differentiating Parametric Equations"],
+    ["Find the sum of the first 20 terms of the arithmetic series 3 + 7 + 11 + …", "a = 3, d = 4. S₂₀ = 20/2 × (2×3 + 19×4) = 10 × 82 = 820", 2, "Sequences and series", "Arithmetic Series"],
+    ["Solve sin 2x = sin x for 0 ≤ x ≤ 360°.", "2 sin x cos x − sin x = 0, so sin x (2 cos x − 1) = 0. sin x = 0 gives 0°, 180°, 360°. cos x = ½ gives 60°, 300°.", 4, "Trigonometry", "The Double and Half Angle Identities"],
+    ["Write down the Newton–Raphson formula.", "xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)", 1, "Numerical methods", "Iteration"],
+    ["Find the magnitude of the vector 2i + 3j − 6k.", "√(4 + 9 + 36) = √49 = 7", 2, "Vectors", "3D Vectors"],
+    ["X ~ B(10, 0.3). Find P(X = 2) to 4 decimal places.", "¹⁰C₂ × 0.3² × 0.7⁸ = 45 × 0.09 × 0.05765 = 0.2335", 2, "Statistical distributions", "Binomial Distribution"],
+    ["X ~ N(50, 4²). Find P(X > 58).", "z = (58 − 50)/4 = 2. P(Z > 2) = 1 − 0.9772 = 0.0228", 2, "Statistical distributions", "Normal Distribution"],
+    ["You want to test whether a coin is biased towards heads. Write suitable hypotheses.", "H₀: p = 0.5, H₁: p > 0.5, where p is the probability of getting a head. (One-tailed test.)", 2, "Hypothesis testing", "Performing 1- and 2-Tailed Hypothesis Tests"],
+    ["P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2. Find P(A | B) and say whether A and B are independent.", "P(A | B) = 0.2/0.5 = 0.4. This equals P(A) (and P(A)P(B) = 0.2 = P(A ∩ B)), so A and B are independent.", 3, "Probability", "Conditional Probability"],
+    ["Which two years of weather data does the Edexcel large data set cover?", "1987 and 2015 (May to October), from UK and overseas weather stations.", 1, "Data presentation and interpretation", "The Large Data Set"],
+    ["A particle has initial velocity 4 m s⁻¹ and constant acceleration 2 m s⁻². Find its velocity and displacement after 3 s.", "v = u + at = 4 + 6 = 10 m s⁻¹. s = ut + ½at² = 12 + 9 = 21 m.", 3, "Kinematics", "Constant Acceleration"],
+    ["A 5 kg box on a horizontal floor is pulled by a horizontal 20 N force against a 5 N frictional force. Find its acceleration.", "F = ma: 20 − 5 = 5a, so a = 3 m s⁻².", 2, "Forces and Newton's laws", "Newton's 2nd Law"],
+    ["A uniform rod of length 4 m and mass 10 kg rests horizontally on two supports at its ends. Find the reaction at each support. (g = 9.8 m s⁻²)", "By symmetry each reaction is half the weight: 10 × 9.8 ÷ 2 = 49 N.", 2, "Moments", "Moments"],
+    ["A ball is thrown horizontally at 10 m s⁻¹ from a height of 4.9 m. How far does it travel horizontally before landing? (g = 9.8 m s⁻²)", "Vertically: 4.9 = ½ × 9.8 × t², so t = 1 s. Horizontally: 10 × 1 = 10 m.", 3, "Kinematics", "Projectile Motion - Projected Horizontally"],
+    ["Write the inequality linking friction F, the coefficient of friction μ and the normal reaction R. When does equality hold?", "F ≤ μR. F = μR when friction is limiting, that is when the object is on the point of moving or is moving.", 2, "Forces and Newton's laws", "Static Particles & Horizontal Planes - Part 1"],
+    ["Prove that the sum of any three consecutive integers is divisible by 3.", "n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1), which is a multiple of 3.", 3, "Proof", "Mathematical Proof"],
+    ["Prove that n² − n is even for every integer n.", "n² − n = n(n − 1), the product of two consecutive integers. One of them must be even, so the product is even.", 3, "Proof", "Mathematical Proof"],
+    ["Disprove by counter-example: 'n² + n + 41 is prime for every positive integer n.'", "n = 40: 1600 + 40 + 41 = 1681 = 41², which is not prime.", 2, "Proof", "Mathematical Proof"],
+    ["Prove by contradiction that there are infinitely many prime numbers.", "Assume finitely many primes p₁, …, pₙ. Let N = p₁p₂…pₙ + 1. N leaves remainder 1 when divided by every pᵢ, so none divides it; so N is prime or has a prime factor not in the list. Contradiction, so there are infinitely many primes.", 4, "Proof", "Advanced Proof"],
+    ["Prove that (n + 3)² − (n − 3)² is a multiple of 12 for every integer n.", "(n² + 6n + 9) − (n² − 6n + 9) = 12n, which is a multiple of 12.", 2, "Proof", "Mathematical Proof"],
+    ["Simplify (x² − 9)/(x² + x − 6).", "(x − 3)(x + 3)/((x + 3)(x − 2)) = (x − 3)/(x − 2).", 2, "Algebra and functions", "Polynomial Expressions"],
+    ["f(x) = 2x + 3 and g(x) = x². Find fg(x) and gf(x).", "fg(x) = f(x²) = 2x² + 3. gf(x) = g(2x + 3) = (2x + 3)².", 2, "Algebra and functions", "Composite Functions"],
+    ["Find the inverse of f(x) = (3x − 1)/2.", "y = (3x − 1)/2 → 2y = 3x − 1 → x = (2y + 1)/3. So f⁻¹(x) = (2x + 1)/3.", 2, "Algebra and functions", "Inverse Functions"],
+    ["Solve |2x − 3| = 5.", "2x − 3 = 5 → x = 4, or 2x − 3 = −5 → x = −1.", 2, "Algebra and functions", "The Modulus"],
+    ["Show that (x − 2) is a factor of x³ − 3x² − 4x + 12, then factorise it fully.", "f(2) = 8 − 12 − 8 + 12 = 0, so (x − 2) is a factor (factor theorem). Dividing: (x − 2)(x² − x − 6) = (x − 2)(x − 3)(x + 2).", 4, "Algebra and functions", "Polynomial Expressions"],
+    ["Solve the inequality x² − 5x + 6 < 0.", "(x − 2)(x − 3) < 0, so 2 < x < 3.", 2, "Algebra and functions", "Inequalities"],
+    ["Describe the transformation that maps y = f(x) onto y = f(x − 2) + 3.", "A translation by the vector (2, 3): 2 right and 3 up.", 1, "Algebra and functions", "Transforming Curves"],
+    ["Find the equation of the line through (1, 4) and (3, 10) in the form y = mx + c.", "m = (10 − 4)/(3 − 1) = 3. 4 = 3(1) + c so c = 1. y = 3x + 1.", 2, "Coordinate geometry", "Using Straight Lines"],
+    ["Find the equation of the line perpendicular to y = 2x − 1 that passes through (4, 3).", "Perpendicular gradient = −½. y − 3 = −½(x − 4), so y = −½x + 5.", 3, "Coordinate geometry", "Using Straight Lines"],
+    ["A circle has equation x² + y² − 6x + 4y − 12 = 0. Find its centre and radius.", "Complete the square: (x − 3)² + (y + 2)² = 12 + 9 + 4 = 25. Centre (3, −2), radius 5.", 3, "Coordinate geometry", "Circles"],
+    ["Find the cartesian equation of the curve x = 2t + 1, y = t².", "t = (x − 1)/2, so y = (x − 1)²/4.", 2, "Coordinate geometry", "Parametric Equations"],
+    ["Find the points where the line y = x + 1 meets the circle x² + y² = 13.", "x² + (x + 1)² = 13 → 2x² + 2x − 12 = 0 → x² + x − 6 = 0 → x = 2 or x = −3. Points (2, 3) and (−3, −2).", 4, "Coordinate geometry", "Circles"],
+    ["u₁ = 2 and uₙ₊₁ = 3uₙ − 1. Find u₂, u₃ and u₄.", "u₂ = 5, u₃ = 14, u₄ = 41.", 2, "Sequences and series", "Recurrence Relations"],
+    ["Find the first three terms of the binomial expansion of (1 + 3x)^(−½) in ascending powers of x, and state the values of x for which it is valid.", "1 + (−½)(3x) + (−½)(−3/2)/2 × (3x)² = 1 − (3/2)x + (27/8)x². Valid for |3x| < 1, i.e. |x| < 1/3.", 4, "Sequences and series", "The Binomial Series"],
+    ["Evaluate Σ (2r + 1) from r = 1 to 10.", "2 × (1 + 2 + … + 10) + 10 = 2 × 55 + 10 = 120.", 2, "Sequences and series", "Sigma Notation"],
+    ["The second term of a geometric sequence is 6 and the fifth term is 162. Find the first term and the common ratio.", "ar = 6, ar⁴ = 162 → r³ = 27 → r = 3, a = 2.", 3, "Sequences and series", "Geometric Sequences"],
+    ["Convert 150° to radians, and find the arc length of a sector of radius 6 cm with that angle.", "150° = 5π/6 rad. Arc length = rθ = 6 × 5π/6 = 5π ≈ 15.7 cm.", 3, "Trigonometry", "Radians"],
+    ["Show that tan x + cot x ≡ 2 cosec 2x.", "tan x + cot x = (sin²x + cos²x)/(sin x cos x) = 1/(sin x cos x) = 1/(½ sin 2x) = 2/sin 2x = 2 cosec 2x.", 3, "Trigonometry", "Reciprocal Trig Functions"],
+    ["For a small angle θ in radians, write down approximations for sin θ, cos θ and tan θ.", "sin θ ≈ θ, cos θ ≈ 1 − θ²/2, tan θ ≈ θ.", 2, "Trigonometry", "Small Angle Formulae"],
+    ["Solve 2cos²x + 3sin x = 3 for 0 ≤ x ≤ 360°.", "2(1 − sin²x) + 3sin x = 3 → 2sin²x − 3sin x + 1 = 0 → (2sin x − 1)(sin x − 1) = 0. sin x = ½: x = 30°, 150°. sin x = 1: x = 90°.", 5, "Trigonometry", "Solving Trigonometric Equations"],
+    ["Write down the exact values of sin 60°, cos 45° and tan 30°.", "sin 60° = √3/2, cos 45° = √2/2 (1/√2), tan 30° = √3/3 (1/√3).", 2, "Trigonometry", "Trigonometric Functions"],
+    ["Solve log₂x + log₂(x − 2) = 3.", "log₂(x(x − 2)) = 3 → x² − 2x = 8 → (x − 4)(x + 2) = 0. x = 4 (x = −2 rejected, as log of a negative is undefined).", 3, "Exponentials and logarithms", "Log Laws"],
+    ["Write 2 log 5 + log 4 as a single logarithm, and evaluate it when the base is 10.", "log 25 + log 4 = log 100 = 2.", 2, "Exponentials and logarithms", "Log Laws"],
+    ["A population is modelled by P = 200e^(0.05t). Find P when t = 10, and the value of t when P = 600.", "P = 200e^0.5 ≈ 330. 600 = 200e^(0.05t) → e^(0.05t) = 3 → t = 20 ln 3 ≈ 22.0.", 3, "Exponentials and logarithms", "The Natural Logarithm"],
+    ["Solve e^(2x) − 5eˣ + 6 = 0.", "Let u = eˣ: u² − 5u + 6 = 0 → u = 2 or 3. x = ln 2 or x = ln 3.", 3, "Exponentials and logarithms", "The Natural Logarithm"],
+    ["Explain how taking logs turns y = axⁿ into a straight-line graph.", "log y = n log x + log a. Plotting log y against log x gives a straight line with gradient n and intercept log a.", 2, "Exponentials and logarithms", "Log Graphs"],
+    ["Differentiate y = (3x² + 1)⁵.", "Chain rule: dy/dx = 5(3x² + 1)⁴ × 6x = 30x(3x² + 1)⁴.", 2, "Differentiation", "The Chain, Product and Quotient Rules"],
+    ["Differentiate y = eˣ/(x + 1).", "Quotient rule: dy/dx = (eˣ(x + 1) − eˣ)/(x + 1)² = xeˣ/(x + 1)².", 3, "Differentiation", "The Chain, Product and Quotient Rules"],
+    ["Find dy/dx in terms of x and y for x² + y² = 4xy.", "2x + 2y dy/dx = 4y + 4x dy/dx → dy/dx(2y − 4x) = 4y − 2x → dy/dx = (2y − x)/(y − 2x).", 4, "Differentiation", "Differentiating Implicit Equations"],
+    ["Differentiate f(x) = x² from first principles.", "f′(x) = lim h→0 ((x + h)² − x²)/h = lim h→0 (2xh + h²)/h = lim h→0 (2x + h) = 2x.", 3, "Differentiation", "Limits"],
+    ["Find ∫ (3x² − 4x + 5) dx.", "x³ − 2x² + 5x + c.", 2, "Integration", "Integration Basics"],
+    ["Evaluate ∫ cos x dx from 0 to π/2.", "[sin x] from 0 to π/2 = 1 − 0 = 1.", 2, "Integration", "Integrating More Functions"],
+    ["Use the substitution u = x² + 1 to find ∫ 2x(x² + 1)³ dx.", "du = 2x dx, so ∫ u³ du = u⁴/4 + c = (x² + 1)⁴/4 + c.", 3, "Integration", "Integration by Substitution"],
+    ["Find the area of the region enclosed by y = x² and y = 4.", "Intersections x = ±2. Area = ∫ (4 − x²) dx from −2 to 2 = [4x − x³/3] = (8 − 8/3) − (−8 + 8/3) = 32/3.", 4, "Integration", "Integration Basics"],
+    ["Solve dy/dx = 2xy, given that y = 3 when x = 0.", "Separate: ∫ 1/y dy = ∫ 2x dx → ln y = x² + c. y = Ae^(x²); y = 3 at x = 0 gives A = 3, so y = 3e^(x²).", 4, "Integration", "Solving Differential Equations"],
+    ["Show that f(x) = x³ − 2x − 5 has a root between x = 2 and x = 3.", "f(2) = −1 < 0 and f(3) = 16 > 0. f is continuous and there is a change of sign, so there is a root between 2 and 3.", 2, "Numerical methods", "The Change of Sign Method"],
+    ["Apply one iteration of the Newton–Raphson method to f(x) = x³ − 2x − 5, starting from x₀ = 2.", "f′(x) = 3x² − 2, f(2) = −1, f′(2) = 10. x₁ = 2 − (−1)/10 = 2.1.", 3, "Numerical methods", "Iteration"],
+    ["Use the trapezium rule with 4 strips to estimate ∫ x² dx from 0 to 2, and say whether it is an over- or under-estimate.", "h = 0.5; y = 0, 0.25, 1, 2.25, 4. Estimate = 0.5/2 × [0 + 4 + 2(0.25 + 1 + 2.25)] = 0.25 × 11 = 2.75. Overestimate, as the curve is convex (exact value 8/3).", 4, "Numerical methods", "Finding More Areas Under Curves"],
+    ["Give one reason why the iteration xₙ₊₁ = g(xₙ) might fail to find a root.", "If |g′(x)| > 1 near the root, the iteration diverges (the cobweb or staircase moves away from the root).", 1, "Numerical methods", "Iteration"],
+    ["a = 3i − 4j. Find a unit vector in the direction of a.", "|a| = 5, so the unit vector is (3i − 4j)/5 = 0.6i − 0.8j.", 2, "Vectors", "Using Vectors"],
+    ["A is (1, 2, 3) and B is (4, 6, 3). Find the vector AB and the distance AB.", "AB = 3i + 4j + 0k. |AB| = √(9 + 16) = 5.", 2, "Vectors", "3D Vectors"],
+    ["Find the angle between the vector 3i + 4j and the positive x-axis.", "tan θ = 4/3, θ = 53.1°.", 2, "Vectors", "Using Vectors"],
+    ["P, Q and R have position vectors i + j, 3i + 4j and 7i + 10j. Show that they are collinear.", "PQ = 2i + 3j and QR = 4i + 6j = 2PQ. So PQ and QR are parallel and share the point Q, so P, Q and R are collinear.", 3, "Vectors", "Using Vectors"],
+    ["Define population, sample and sampling frame.", "Population: the whole set of items of interest. Sample: a selection of items from the population. Sampling frame: a list of the sampling units (members of the population) that can be sampled.", 3, "Statistical sampling", "Sampling"],
+    ["Describe how to take a simple random sample of 30 students from a school of 600.", "Number the students 1 to 600 (sampling frame); use a random number generator to pick 30 different numbers, ignoring repeats; select those students.", 2, "Statistical sampling", "Sampling"],
+    ["Give one advantage and one disadvantage of opportunity sampling.", "Advantage: quick, easy and cheap. Disadvantage: unlikely to be representative, so may be biased.", 2, "Statistical sampling", "Sampling"],
+    ["Explain the difference between stratified sampling and quota sampling.", "Stratified: the population is split into groups (strata) and a random sample is taken from each, in proportion to its size. Quota: the interviewer chooses people (not randomly) until a quota for each group is filled.", 2, "Statistical sampling", "Sampling"],
+    ["A school has 300 Year 12 and 200 Year 13 students. How many of each should be in a stratified sample of 40?", "Year 12: 300/500 × 40 = 24. Year 13: 200/500 × 40 = 16.", 2, "Statistical sampling", "Sampling"],
+    ["For the data 3, 5, 7, 8, 12, 15, 40, find the median and interquartile range, and decide whether 40 is an outlier using the 1.5 × IQR rule.", "Median = 8. Q₁ = 5, Q₃ = 15, IQR = 10. Upper limit = 15 + 1.5 × 10 = 30. 40 > 30, so 40 is an outlier.", 4, "Data presentation and interpretation", "Outliers and Standard Deviation"],
+    ["In a histogram, what does the area of each bar represent? A class from 10 to 20 has frequency 30. Find its frequency density.", "Area is proportional to frequency. Frequency density = 30 ÷ 10 = 3.", 2, "Data presentation and interpretation", "Histograms and Frequency Polygons"],
+    ["n = 10, Σx = 120 and Σx² = 1600. Find the mean and standard deviation.", "Mean = 12. Variance = 1600/10 − 12² = 16. Standard deviation = 4.", 3, "Data presentation and interpretation", "Outliers and Standard Deviation"],
+    ["What does a product moment correlation coefficient of −0.92 tell you, and does it show causation?", "A strong negative linear correlation between the two variables. It doesn't show that one causes the other.", 2, "Data presentation and interpretation", "Correlation"],
+    ["Why should you be careful about extrapolating with a regression line?", "The relationship may not hold outside the range of the data, so predictions there are unreliable.", 1, "Data presentation and interpretation", "Correlation"],
+    ["A and B are mutually exclusive, with P(A) = 0.3 and P(B) = 0.45. Find P(A ∪ B).", "P(A ∪ B) = 0.3 + 0.45 = 0.75.", 1, "Probability", "Probability Basics"],
+    ["Two fair dice are rolled. Find the probability that the total is 7.", "6 outcomes out of 36: 1/6.", 2, "Probability", "Probability Basics"],
+    ["A bag has 5 red and 3 blue counters. Two are taken without replacement. Find P(both red).", "5/8 × 4/7 = 20/56 = 5/14.", 2, "Probability", "Multiple Actions"],
+    ["P(A) = 0.5, P(B) = 0.4 and P(A ∪ B) = 0.7. Find P(A ∩ B) and P(A′ ∩ B).", "P(A ∩ B) = 0.5 + 0.4 − 0.7 = 0.2. P(A′ ∩ B) = 0.4 − 0.2 = 0.2.", 3, "Probability", "Venn Diagrams"],
+    ["State the conditions for a binomial distribution to be a suitable model.", "A fixed number of trials; each trial has two outcomes (success or failure); trials are independent; the probability of success is constant.", 2, "Statistical distributions", "Binomial Distribution"],
+    ["X ~ B(20, 0.4). Find P(X ≤ 5).", "0.1256 (calculator, cumulative binomial).", 2, "Statistical distributions", "Cumulative Distributions"],
+    ["X is normally distributed. Roughly what percentage of values lie within 1 and within 2 standard deviations of the mean?", "About 68% within 1 standard deviation and about 95% within 2.", 2, "Statistical distributions", "Normal Distribution"],
+    ["X ~ N(30, σ²) and P(X < 35) = 0.8413. Find σ.", "P(Z < z) = 0.8413 gives z = 1. (35 − 30)/σ = 1, so σ = 5.", 3, "Statistical distributions", "Normal Distribution"],
+    ["When can B(n, p) be approximated by a normal distribution, and what are the parameters?", "When n is large and p is close to 0.5. Use N(np, np(1 − p)), with a continuity correction.", 3, "Statistical distributions", "A Normal Model for Binomial Distributions"],
+    ["Define the significance level and the critical region of a hypothesis test.", "Significance level: the probability of rejecting H₀ when it is true (the threshold for rejecting). Critical region: the set of values of the test statistic that lead to rejecting H₀.", 2, "Hypothesis testing", "Performing 1- and 2-Tailed Hypothesis Tests"],
+    ["A coin is flipped 20 times and lands heads 15 times. Test at the 5% level whether it is biased towards heads.", "H₀: p = 0.5, H₁: p > 0.5. X ~ B(20, 0.5). P(X ≥ 15) = 0.0207 < 0.05, so reject H₀. There is evidence the coin is biased towards heads.", 5, "Hypothesis testing", "Performing 1- and 2-Tailed Hypothesis Tests"],
+    ["X ~ B(10, 0.5). Find the critical region for H₁: p < 0.5 at the 5% level.", "P(X ≤ 1) = 0.0107 < 0.05 but P(X ≤ 2) = 0.0547 > 0.05. Critical region: X ≤ 1.", 3, "Hypothesis testing", "Testing Parameter Estimates With Critical Regions"],
+    ["How do you test whether a sample correlation coefficient shows correlation in the population?", "H₀: ρ = 0; H₁: ρ ≠ 0 (or ρ > 0 / ρ < 0). Compare r with the critical value for the sample size and significance level. If r is beyond it, reject H₀.", 2, "Hypothesis testing", "Testing a PMCC"],
+    ["A sample of 25 is taken from N(μ, 4²) and gives x̄ = 51.2. Test H₀: μ = 50 against H₁: μ > 50 at the 5% level.", "Under H₀, X̄ ~ N(50, 4²/25). z = (51.2 − 50)/(4/5) = 1.5 < 1.645 (or P(X̄ ≥ 51.2) = 0.0668 > 0.05). Don't reject H₀: not enough evidence that μ > 50.", 4, "Hypothesis testing", "Testing a Population Mean"],
+    ["State the SI units of force, velocity and acceleration.", "Force: newtons (N). Velocity: m s⁻¹. Acceleration: m s⁻².", 2, "Quantities and units in mechanics", "Units"],
+    ["Express 1 newton in base SI units.", "1 N = 1 kg m s⁻².", 1, "Quantities and units in mechanics", "Units"],
+    ["What is the difference between a scalar and a vector quantity? Give an example of each.", "A scalar has magnitude only (e.g. speed, distance, mass). A vector has magnitude and direction (e.g. velocity, displacement, force).", 2, "Quantities and units in mechanics", "The 11 Things We Measure Part 1"],
+    ["What does modelling an object as a particle assume?", "Its mass is concentrated at a single point, so its size and rotation can be ignored (often also no air resistance).", 1, "Quantities and units in mechanics", "What is Mechanics?"],
+    ["List the five suvat equations.", "v = u + at; s = ut + ½at²; s = vt − ½at²; v² = u² + 2as; s = ½(u + v)t.", 2, "Kinematics", "Deriving the Suvat Equations (Non-Calculus)"],
+    ["On a velocity–time graph, what do the gradient and the area under the graph represent?", "Gradient: acceleration. Area: displacement.", 2, "Kinematics", "Velocity Time Graphs"],
+    ["A particle moves with v = 3t² − 4t m s⁻¹. Find its acceleration at t = 2 and its displacement between t = 0 and t = 2.", "a = dv/dt = 6t − 4 = 8 m s⁻². s = ∫ (3t² − 4t) dt from 0 to 2 = [t³ − 2t²] = 8 − 8 = 0 m.", 4, "Kinematics", "Calculus & Changing Acceleration (1D)"],
+    ["A stone is dropped from rest from a height of 20 m. How long does it take to hit the ground? (g = 9.8 m s⁻²)", "s = ½gt² → 20 = 4.9t² → t = 2.02 s.", 2, "Kinematics", "Vertical Suvats"],
+    ["A projectile is launched from the ground at 20 m s⁻¹ at 30° above the horizontal. Find its time of flight. (g = 9.8 m s⁻²)", "Vertical component = 20 sin 30° = 10 m s⁻¹. 0 = 10t − 4.9t² → t = 10/4.9 = 2.04 s.", 3, "Kinematics", "Projectile Motion - Projected at an Angle from Ground"],
+    ["Particles of mass 3 kg and 2 kg are joined by a light inextensible string over a smooth pulley. Find their acceleration. (g = 9.8 m s⁻²)", "3g − T = 3a and T − 2g = 2a. Adding: g = 5a, so a = 1.96 m s⁻².", 3, "Forces and Newton's laws", "Vertical Pulley Systems"],
+    ["A block rests on a rough plane inclined at 30° and is on the point of slipping. Find the coefficient of friction.", "Along the plane: F = mg sin 30°. Perpendicular: R = mg cos 30°. Limiting friction F = μR, so μ = tan 30° = 0.577.", 3, "Forces and Newton's laws", "Static Particles & Inclined Planes"],
+    ["State Newton's three laws of motion.", "1: An object stays at rest or moves with constant velocity unless a resultant force acts. 2: F = ma. 3: When A exerts a force on B, B exerts an equal and opposite force on A.", 3, "Forces and Newton's laws", "Newton's 1st Law"],
+    ["Find the resultant of the forces (3i + 4j) N and (2i − 7j) N, and its magnitude.", "5i − 3j N. Magnitude = √34 ≈ 5.83 N.", 2, "Forces and Newton's laws", "Resultant Force Equations"],
+    ["A 2 kg parcel is in a lift accelerating upwards at 1.2 m s⁻². Find the reaction force on the parcel from the floor. (g = 9.8 m s⁻²)", "R − 2g = 2 × 1.2 → R = 19.6 + 2.4 = 22 N.", 2, "Forces and Newton's laws", "Vertical Motion, Touching"],
+    ["Define the moment of a force about a point.", "Force × perpendicular distance from the point to the line of action of the force.", 1, "Moments", "Moments"],
+    ["A uniform plank 6 m long with mass 20 kg rests on supports at A (one end) and at C, 4 m from A. Find the reaction at each support. (g = 9.8 m s⁻²)", "Weight acts at 3 m from A. Moments about A: 4R_C = 20g × 3 → R_C = 15g = 147 N. Resolving: R_A = 20g − 15g = 5g = 49 N.", 4, "Moments", "Moments"],
+    ["A rod rests on two supports and is on the point of tilting about one of them. What can you say about the other support?", "The reaction at the other support is zero.", 1, "Moments", "Rods and Laminae"],
+    ["A uniform beam 3 m long with weight 60 N is hinged at a wall and held horizontally by a vertical rope at its free end. Find the tension in the rope.", "Moments about the hinge: T × 3 = 60 × 1.5 → T = 30 N.", 2, "Moments", "Moments"]
   ]},
   physics: {name:"Physics", board:"AQA", qs:[
-    ["What is the quark composition of a proton and of a neutron?","Proton: uud. Neutron: udd.",2,"Particles"],
-    ["Calculate the energy of a photon of wavelength 500 nm. (h = 6.63 × 10⁻³⁴ J s, c = 3.00 × 10⁸ m s⁻¹)","E = hc/λ = (6.63 × 10⁻³⁴ × 3.00 × 10⁸) / (5.00 × 10⁻⁷) = 3.98 × 10⁻¹⁹ J",2,"Particles"],
-    ["What is meant by the work function of a metal?","The minimum energy needed to remove an electron from the surface of the metal.",1,"Particles"],
-    ["Explain how a stationary wave forms on a string.","Two progressive waves of the same frequency and amplitude travel in opposite directions (the wave reflects off the fixed end) and superpose. Where they always cancel there are nodes; where they reinforce most there are antinodes.",3,"Waves"],
-    ["Light passes from air into glass (n = 1.50) at 30° to the normal. Find the angle of refraction.","sin r = sin 30° / 1.50 = 0.333, so r = 19.5°",2,"Waves"],
-    ["A wave has frequency 50 Hz and wavelength 0.40 m. Find its speed.","v = fλ = 50 × 0.40 = 20 m s⁻¹",1,"Waves"],
-    ["A ball is dropped from rest from 20 m. How long does it take to hit the ground? (g = 9.81 m s⁻²)","s = ½gt², so t = √(2 × 20 / 9.81) = 2.0 s",2,"Mechanics"],
-    ["A 2.0 kg trolley at 3.0 m s⁻¹ hits a stationary 1.0 kg trolley and they stick together. Find their velocity.","Momentum is conserved: 2.0 × 3.0 = 3.0 × v, so v = 2.0 m s⁻¹",2,"Mechanics"],
-    ["State Newton's second law in terms of momentum.","The resultant force on an object equals its rate of change of momentum (F = Δ(mv)/Δt), in the same direction.",1,"Mechanics"],
-    ["Define the Young modulus.","Tensile stress ÷ tensile strain, within the limit of proportionality. Units Pa.",2,"Materials"],
-    ["Find the total resistance of a 6.0 Ω and a 3.0 Ω resistor in parallel.","1/R = 1/6 + 1/3 = 1/2, so R = 2.0 Ω",2,"Electricity"],
-    ["A cell has emf 1.5 V and internal resistance 0.50 Ω. It drives 0.60 A. Find the terminal pd.","V = ε − Ir = 1.5 − 0.60 × 0.50 = 1.2 V",2,"Electricity"],
-    ["A 0.50 kg mass moves in a circle of radius 2.0 m at 4.0 m s⁻¹. Find the centripetal force.","F = mv²/r = 0.50 × 16 / 2.0 = 4.0 N",2,"Further mechanics"],
-    ["State the defining equation of simple harmonic motion and the period of a mass on a spring.","a = −ω²x. T = 2π√(m/k).",2,"Further mechanics"],
-    ["Define specific latent heat.","The energy needed to change the state of 1 kg of a substance without a change in temperature.",1,"Thermal"],
-    ["State three assumptions of the kinetic theory model of an ideal gas.","Any three: molecules have negligible volume compared with the container; collisions are elastic; no intermolecular forces except during collisions; collisions take negligible time; large number of molecules moving randomly; Newton's laws apply.",3,"Thermal"],
-    ["Define gravitational field strength.","The force per unit mass on a small test mass placed in the field. g = F/m, units N kg⁻¹.",1,"Fields"],
-    ["What fraction of its initial charge remains on a discharging capacitor after one time constant?","1/e ≈ 0.37, so 37%. Time constant = RC.",2,"Fields"],
-    ["State Lenz's law.","The direction of an induced current is such that it opposes the change that produced it.",1,"Fields"],
-    ["A sample has a half-life of 5 days. What fraction remains after 15 days?","15 days is 3 half-lives, so (½)³ = ⅛.",1,"Nuclear"],
-    ["Give the angular magnification of an astronomical refracting telescope in normal adjustment.","M = fₒ / fₑ (focal length of objective ÷ focal length of eyepiece). The lenses are separated by fₒ + fₑ.",2,"Astrophysics"],
-    ["State the Rayleigh criterion and what it tells you about telescope design.","Two sources are just resolved if θ ≈ λ/D. A larger aperture D gives a smaller minimum angle, so better resolving power.",2,"Astrophysics"],
-    ["Give two advantages of a reflecting telescope over a refracting one.","No chromatic aberration; mirrors can be made much larger and supported from behind; a mirror is lighter than a lens of the same size; no light absorbed passing through glass.",2,"Astrophysics"],
-    ["Compare the quantum efficiency of a CCD with that of the human eye.","A CCD has a quantum efficiency of about 80% or more; the eye has about 1%.",2,"Astrophysics"],
-    ["Define a parsec.","The distance at which one astronomical unit subtends an angle of one arcsecond.",1,"Astrophysics"],
-    ["Define absolute magnitude and give the equation linking it to apparent magnitude.","The apparent magnitude a star would have at a distance of 10 parsecs. m − M = 5 log(d/10), with d in parsecs.",2,"Astrophysics"],
-    ["A star's peak emission wavelength is 500 nm. Estimate its surface temperature. (Wien's constant = 2.9 × 10⁻³ m K)","T = 2.9 × 10⁻³ / 5.0 × 10⁻⁷ = 5800 K",2,"Astrophysics"],
-    ["List the spectral classes in order of decreasing temperature.","O, B, A, F, G, K, M.",1,"Astrophysics"],
-    ["Why are hydrogen Balmer absorption lines strongest in class A stars?","Balmer lines need hydrogen atoms with electrons in the n = 2 level. At about 10 000 K many atoms are in n = 2. Cooler stars have too few excited; hotter stars have most hydrogen ionised.",3,"Astrophysics"],
-    ["Write the equation for the Schwarzschild radius.","Rₛ = 2GM/c²",1,"Astrophysics"],
-    ["What makes type Ia supernovae useful to astronomers?","They have a known, consistent peak absolute magnitude (about −19.3), so they act as standard candles to measure distances. Observations of them gave evidence that the universe's expansion is accelerating (dark energy).",2,"Astrophysics"],
-    ["State Hubble's law and how it gives an estimate of the age of the universe.","v = Hd. The age of the universe is roughly 1/H (with H in s⁻¹).",2,"Astrophysics"],
-    ["Give three pieces of evidence for the Big Bang.","Cosmological red shift of galaxies (the universe is expanding), cosmic microwave background radiation, and the relative abundance of hydrogen and helium.",3,"Astrophysics"],
-    ["Describe two methods used to detect exoplanets.","Radial velocity: the star wobbles, so its spectral lines are periodically Doppler shifted. Transit: the star's brightness dips slightly when the planet passes in front of it.",4,"Astrophysics"]
+    ["What is the quark composition of a proton and of a neutron?", "Proton: uud. Neutron: udd.", 2, "Particles", "Quarks"],
+    ["Calculate the energy of a photon of wavelength 500 nm. (h = 6.63 × 10⁻³⁴ J s, c = 3.00 × 10⁸ m s⁻¹)", "E = hc/λ = (6.63 × 10⁻³⁴ × 3.00 × 10⁸) / (5.00 × 10⁻⁷) = 3.98 × 10⁻¹⁹ J", 2, "Quantum", "The Photoelectric Effect and The Particle Model"],
+    ["What is meant by the work function of a metal?", "The minimum energy needed to remove an electron from the surface of the metal.", 1, "Quantum", "The Photoelectric Effect and The Particle Model"],
+    ["Explain how a stationary wave forms on a string.", "Two progressive waves of the same frequency and amplitude travel in opposite directions (the wave reflects off the fixed end) and superpose. Where they always cancel there are nodes; where they reinforce most there are antinodes.", 3, "Waves", "Introduction to Stationary Waves"],
+    ["Light passes from air into glass (n = 1.50) at 30° to the normal. Find the angle of refraction.", "sin r = sin 30° / 1.50 = 0.333, so r = 19.5°", 2, "Waves", "Refraction"],
+    ["A wave has frequency 50 Hz and wavelength 0.40 m. Find its speed.", "v = fλ = 50 × 0.40 = 20 m s⁻¹", 1, "Waves", "Properties of Mechanical Waves"],
+    ["A ball is dropped from rest from 20 m. How long does it take to hit the ground? (g = 9.81 m s⁻²)", "s = ½gt², so t = √(2 × 20 / 9.81) = 2.0 s", 2, "Mechanics", "Vertical Suvats"],
+    ["A 2.0 kg trolley at 3.0 m s⁻¹ hits a stationary 1.0 kg trolley and they stick together. Find their velocity.", "Momentum is conserved: 2.0 × 3.0 = 3.0 × v, so v = 2.0 m s⁻¹", 2, "Mechanics", "Elastic and Inelastic Collisions"],
+    ["State Newton's second law in terms of momentum.", "The resultant force on an object equals its rate of change of momentum (F = Δ(mv)/Δt), in the same direction.", 1, "Mechanics", "Momentum and Newton's Laws"],
+    ["Define the Young modulus.", "Tensile stress ÷ tensile strain, within the limit of proportionality. Units Pa.", 2, "Materials", "Stress, Strain and Young's Modulus - Part 1"],
+    ["Find the total resistance of a 6.0 Ω and a 3.0 Ω resistor in parallel.", "1/R = 1/6 + 1/3 = 1/2, so R = 2.0 Ω", 2, "Electricity", "Resistors and Cells in Series and Parallel"],
+    ["A cell has emf 1.5 V and internal resistance 0.50 Ω. It drives 0.60 A. Find the terminal pd.", "V = ε − Ir = 1.5 − 0.60 × 0.50 = 1.2 V", 2, "Electricity", "EMF & Internal Resistance"],
+    ["A 0.50 kg mass moves in a circle of radius 2.0 m at 4.0 m s⁻¹. Find the centripetal force.", "F = mv²/r = 0.50 × 16 / 2.0 = 4.0 N", 2, "Further mechanics", "Centripetal Force"],
+    ["State the defining equation of simple harmonic motion and the period of a mass on a spring.", "a = −ω²x. T = 2π√(m/k).", 2, "Further mechanics", "Describing Simple Harmonic Motion"],
+    ["Define specific latent heat.", "The energy needed to change the state of 1 kg of a substance without a change in temperature.", 1, "Thermal", "Changing State"],
+    ["State three assumptions of the kinetic theory model of an ideal gas.", "Any three: molecules have negligible volume compared with the container; collisions are elastic; no intermolecular forces except during collisions; collisions take negligible time; large number of molecules moving randomly; Newton's laws apply.", 3, "Thermal", "The Kinetic Theory of Gases"],
+    ["Define gravitational field strength.", "The force per unit mass on a small test mass placed in the field. g = F/m, units N kg⁻¹.", 1, "Fields", "Gravitational Fields"],
+    ["What fraction of its initial charge remains on a discharging capacitor after one time constant?", "1/e ≈ 0.37, so 37%. Time constant = RC.", 2, "Fields", "Discharging a Capacitor"],
+    ["State Lenz's law.", "The direction of an induced current is such that it opposes the change that produced it.", 1, "Fields", "Lenz's Law"],
+    ["A sample has a half-life of 5 days. What fraction remains after 15 days?", "15 days is 3 half-lives, so (½)³ = ⅛.", 1, "Nuclear", "Half-life"],
+    ["Give the angular magnification of an astronomical refracting telescope in normal adjustment.", "M = fₒ / fₑ (focal length of objective ÷ focal length of eyepiece). The lenses are separated by fₒ + fₑ.", 2, "Astrophysics", "Refracting Telescopes"],
+    ["State the Rayleigh criterion and what it tells you about telescope design.", "Two sources are just resolved if θ ≈ λ/D. A larger aperture D gives a smaller minimum angle, so better resolving power.", 2, "Astrophysics", "Resolving and Collecting Power"],
+    ["Give two advantages of a reflecting telescope over a refracting one.", "No chromatic aberration; mirrors can be made much larger and supported from behind; a mirror is lighter than a lens of the same size; no light absorbed passing through glass.", 2, "Astrophysics", "Reflecting Telescopes"],
+    ["Compare the quantum efficiency of a CCD with that of the human eye.", "A CCD has a quantum efficiency of about 80% or more; the eye has about 1%.", 2, "Astrophysics", "Resolving and Collecting Power"],
+    ["Define a parsec.", "The distance at which one astronomical unit subtends an angle of one arcsecond.", 1, "Astrophysics", "Astronomical Distances"],
+    ["Define absolute magnitude and give the equation linking it to apparent magnitude.", "The apparent magnitude a star would have at a distance of 10 parsecs. m − M = 5 log(d/10), with d in parsecs.", 2, "Astrophysics", "Stars & Brightness"],
+    ["A star's peak emission wavelength is 500 nm. Estimate its surface temperature. (Wien's constant = 2.9 × 10⁻³ m K)", "T = 2.9 × 10⁻³ / 5.0 × 10⁻⁷ = 5800 K", 2, "Astrophysics", "Stars & Temperature"],
+    ["List the spectral classes in order of decreasing temperature.", "O, B, A, F, G, K, M.", 1, "Astrophysics", "Stars & Spectra"],
+    ["Why are hydrogen Balmer absorption lines strongest in class A stars?", "Balmer lines need hydrogen atoms with electrons in the n = 2 level. At about 10 000 K many atoms are in n = 2. Cooler stars have too few excited; hotter stars have most hydrogen ionised.", 3, "Astrophysics", "Stars & Spectra"],
+    ["Write the equation for the Schwarzschild radius.", "Rₛ = 2GM/c²", 1, "Astrophysics", "When Massive Stars Die"],
+    ["What makes type Ia supernovae useful to astronomers?", "They have a known, consistent peak absolute magnitude (about −19.3), so they act as standard candles to measure distances. Observations of them gave evidence that the universe's expansion is accelerating (dark energy).", 2, "Astrophysics", "When Massive Stars Die"],
+    ["State Hubble's law and how it gives an estimate of the age of the universe.", "v = Hd. The age of the universe is roughly 1/H (with H in s⁻¹).", 2, "Astrophysics", "The Expanding Universe"],
+    ["Give three pieces of evidence for the Big Bang.", "Cosmological red shift of galaxies (the universe is expanding), cosmic microwave background radiation, and the relative abundance of hydrogen and helium.", 3, "Astrophysics", "The Expanding Universe"],
+    ["Describe two methods used to detect exoplanets.", "Radial velocity: the star wobbles, so its spectral lines are periodically Doppler shifted. Transit: the star's brightness dips slightly when the planet passes in front of it.", 4, "Astrophysics", "Exoplanets"]
   ]},
   philosophy: {name:"Philosophy", board:"AQA", qs:[
 ["What is the problem of evil?", "Can an omnipotent, omniscient and supremely good God exist alongside evil? Omnipotence: God has the power to prevent evil. Omniscience: God knows about all evil and how to prevent it. Omnibenevolence: God would want to prevent it. But evil exists, so it challenges whether these beliefs are compatible.", 3, "3.3.3 The problem of evil", "The logical problem of evil (Mackie)"],
@@ -912,6 +927,8 @@ const PHIL_SUBS = {"3.1.1 What is knowledge?": ["Types of knowledge and definiti
 // Daily rotation: Paper 1 and Paper 2 get equal space; bigger subheadings come up more often.
 const PHIL_ROTA = ["3.1.1 What is knowledge?","3.3.2 Arguments relating to the existence of God","3.1.2 Perception as a source of knowledge","3.4.2 Dualist theories","3.1.3 Reason as a source of knowledge","3.4.3 Physicalist theories","3.1.4 The limits of knowledge","3.3.2 Arguments relating to the existence of God","3.2.1 Normative ethical theories","3.4.2 Dualist theories","3.2.2 Applied ethics","3.4.1 What do we mean by ‘mind’?","3.2.1 Normative ethical theories","3.4.3 Physicalist theories","3.2.3 Meta-ethics","3.3.1 The concept and nature of ‘God’","3.2.3 Meta-ethics","3.3.3 The problem of evil"];
 const MATHS_TOPICS = [["Proof", "Pure · Papers 1 and 2"], ["Algebra and functions", "Pure · Papers 1 and 2"], ["Coordinate geometry", "Pure · Papers 1 and 2"], ["Sequences and series", "Pure · Papers 1 and 2"], ["Trigonometry", "Pure · Papers 1 and 2"], ["Exponentials and logarithms", "Pure · Papers 1 and 2"], ["Differentiation", "Pure · Papers 1 and 2"], ["Integration", "Pure · Papers 1 and 2"], ["Numerical methods", "Pure · Papers 1 and 2"], ["Vectors", "Pure · Papers 1 and 2"], ["Statistical sampling", "Statistics · Paper 3"], ["Data presentation and interpretation", "Statistics · Paper 3"], ["Probability", "Statistics · Paper 3"], ["Statistical distributions", "Statistics · Paper 3"], ["Hypothesis testing", "Statistics · Paper 3"], ["Quantities and units in mechanics", "Mechanics · Paper 3"], ["Kinematics", "Mechanics · Paper 3"], ["Forces and Newton's laws", "Mechanics · Paper 3"], ["Moments", "Mechanics · Paper 3"]];
+const PHYS_TOPICS = ["Measurements and errors", "Mechanics", "Materials", "Waves", "Quantum", "Particles", "Electricity", "Further mechanics", "Thermal", "Fields", "Nuclear", "Astrophysics", "Required practicals"];
+const UPLEARN = {"maths": [{"c": "Pure Year 12", "st": "Pure", "s": [["Algebra and Functions I", "Algebra and functions", ["Negative and Fractional Powers", "Polynomial Expressions", "Surds", "Functions", "Quadratics I", "Quadratics II"]], ["Algebra and Functions II", "Algebra and functions", ["Simultaneous Equations", "Sketching Curves", "Proportion", "Manipulating Expressions"]], ["Coordinate Geometry", "Coordinate geometry", ["Using Straight Lines", "Circles"]], ["Algebra and Functions III", "Algebra and functions", ["Inequalities"]], ["Trigonometry I", "Trigonometry", ["Trigonometric Functions", "Trigonometric Formulae", "The Unit Circle", "Solving Trigonometric Equations"]], ["Exponential and Logarithmic Functions I", "Exponentials and logarithms", ["Exponential Functions", "Logarithmic Functions", "Log Laws"]], ["Algebra and Functions IV", "Algebra and functions", ["Transforming Curves"]], ["The Binomial Expansion", "Sequences and series", ["Binomial Expansion"]], ["Calculus", "Differentiation", ["Limits", "Differentiation Basics", ["Integration Basics", "Integration"]]], ["Exponential and Logarithmic Functions II", "Exponentials and logarithms", ["The Natural Logarithm", "Log Graphs"]], ["Vectors I", "Vectors", ["Using Vectors"]], ["Modelling and Proof", "Proof", ["Modelling", "Mathematical Proof"]], ["Exam Questions", null, ["Exam Questions"]]]}, {"c": "Pure Year 13", "st": "Pure", "s": [["Foundations II", "Algebra and functions", ["Set Theory"]], ["Algebra and Functions V", "Algebra and functions", ["Composite Functions", "Relationships", "Inverse Functions", "The Modulus", "Partial Fractions"]], ["Trigonometry II", "Trigonometry", ["Radians", "Small Angle Formulae", "Inverse Trig Functions", "The Compound Angle Identities", "Simplifying asin(x)+bcos(x)", "The Double and Half Angle Identities", "Reciprocal Trig Functions"]], ["Coordinate Geometry II", "Coordinate geometry", ["Parametric Equations", "Parametric Equations and Trigonometry", ["3D Coordinates", "Vectors"]]], ["Differentiation", "Differentiation", ["Differentiating Exponential and Trigonometric Functions", "Differentiating sin(x) and cos(x) from first principles", "The Chain, Product and Quotient Rules", "Differentiating Implicit Equations", "Differentiating Parametric Equations", "The Second Derivative"]], ["Numerical Methods", "Numerical methods", ["The Change of Sign Method", "Iteration"]], ["Integration", "Integration", ["Integrating More Functions", "The Reverse Chain Rule", "Integration by Substitution", "Integration by Parts", "Integrating More Trigonometric Functions", "Finding More Areas Under Curves", "Integrating Parametric Equations", "Solving Differential Equations"]], ["Sequences", "Sequences and series", ["Sequences Basics", "Arithmetic Sequences", "Geometric Sequences", "Other Sequences", "Advanced Sequence Problems", "Recurrence Relations"]], ["Series", "Sequences and series", ["Series Basics", "Arithmetic Series", "Geometric Series", "Sigma Notation", "Advanced Series Problems"]], ["Binomial Series", "Sequences and series", ["The Binomial Series", "Applying the Binomial Series"]], ["Vectors II", "Vectors", ["3D Vectors"]], ["Mathematical Proof", "Proof", ["Advanced Proof"]], ["Exam Questions", null, ["Exam Questions"]]]}, {"c": "Statistics", "st": "Statistics", "s": [["Univariate Data - Descriptive Statistics", "Data presentation and interpretation", ["Types of Data", "Organising Data", "Linear Interpolation", "Descriptive Statistics - Introduction", "Measures of Central Location", "Measures of Spread - The Interquartile Range", "Measures of Spread - The Interpercentile Range", "Outliers and Standard Deviation", "Coding", "Box Plots and Cumulative Frequency Diagrams", "Histograms and Frequency Polygons", ["Sampling", "Statistical sampling"]]], ["Bivariate Data", "Data presentation and interpretation", ["Correlation", "Advanced Correlation"]], ["Probability", "Probability", ["Probability Basics", "Venn Diagrams", "Multiple Actions", "Unequal Outcomes", "Relative Frequency", "Advanced Venn Diagrams and Dependency", "Conditional Probability"]], ["Probability Distributions", "Statistical distributions", ["Basic Probability Distributions", "Binomial Distribution", "Cumulative Distributions", "Continuous Random Variables", "Normal Distribution", "A Normal Model for Binomial Distributions"]], ["Hypothesis Tests", "Hypothesis testing", ["Performing 1- and 2-Tailed Hypothesis Tests", "Testing Parameter Estimates With Critical Regions", "Testing a Population Mean", "Testing a PMCC"]], ["Large Data Set", "Data presentation and interpretation", ["The Large Data Set"]], ["Exam Questions", null, ["Exam Questions (Y12)", "Exam Questions"]]]}, {"c": "Mechanics", "st": "Mechanics", "s": [["Introduction to Mechanics", "Quantities and units in mechanics", ["What is Mechanics?", "The Shapes of Motion", "The 11 Things We Measure Part 1", "The 11 Things We Measure Part 2", "Units"]], ["Kinematics I", "Kinematics", ["Displacement Time Graphs", "Velocity Time Graphs", "Constant Acceleration", "Deriving the Suvat Equations (Non-Calculus)", "Vertical Suvats"]], ["Kinematics II", "Kinematics", ["Calculus & Changing Acceleration (1D)", "Changing Acceleration (1D) Worked Examples", "Deriving the Suvat Equations (Calculus)"]], ["Kinematics III", "Kinematics", ["Resolving Vectors", "Introduction to Projectile Motion", "Projectile Motion - Projected Horizontally", "Projectile Motion - Projected at an Angle from Ground", "Projectile Motion - Projected at an Angle from a Height", "Deriving the Projectile Motion Formulae", "Projectile Motion with Vector Notation - Part 1", "Projectile Motion with Vector Notation - Part 2", "Vector Notation and Other 2D Motion", "Vector Notation with Compass Points", "Using Calculus for Changing Acceleration (2D)"]], ["Introduction to Dynamics and Statics", "Forces and Newton's laws", ["What Are Forces?", "Resultant Force Equations", "Newton's 1st Law", "Newton's 2nd Law", "Newton's 3rd Law", "Forces as Unit and Column Vectors", "Inclined Planes", "Static Particles"]], ["Statics I - Rough Surfaces", "Forces and Newton's laws", ["Static Particles & Horizontal Planes - Part 1", "Static Particles & Horizontal Planes - Part 2", "Static Particles & Inclined Planes"]], ["Dynamics I - Rough Surfaces", "Forces and Newton's laws", ["Moving Particles, Horizontal & Inclined Planes"]], ["Dynamics II - Connected Particles", "Forces and Newton's laws", ["Connected Particles Basics", "Horizontal Motion, Not Touching", "Vertical Motion, Not Touching", "Vertical Motion, Touching", "Vertical Pulley Systems", "Vertical-Horizontal Pulley Systems", "Moving Pulley Systems with Inclined Planes"]], ["Statics II - Connected Particles", "Forces and Newton's laws", ["Static Pulley Systems with Inclined Planes"]], ["Statics III - Moments", "Moments", ["Moments", "Rods and Laminae"]], ["Exam Questions", null, ["Exam Questions (Y12)", "Exam Questions"]]]}], "physics": [{"c": "Papers 1 & 2", "st": "Physics", "s": [["Numbers and Units", "Measurements and errors", ["Index and Standard Form", "Quantities and Units", "Decimal Places and Rounding", "Significant Figures"]], ["Introduction to Motion", "Mechanics", ["Mechanics and Motion", "Vectors", "Position, Distance and Displacement", "Speed, Velocity and Acceleration", "Resolving Vectors"]], ["Linear Motion", "Mechanics", ["Displacement-Time Graphs", "Velocity-Time Graphs", "Constant Acceleration (Suvat)", "Vertical Suvats"]], ["Projectile Motion", "Mechanics", ["Introduction to Projectile Motion", "Projected Horizontally", "Projected at an Angle from the Ground", "Projected at an Angle from a Height"]], ["Introduction to Forces & Linear Dynamics", "Mechanics", ["What are Forces?", "Resultant Force Equations", "Newton's First Law", "Newton's Second Law", "Newton's Third Law"]], ["Applied Linear Dynamics", "Mechanics", ["Inclined Planes", "Inclined Planes - Worked Examples", "Other Linear Dynamics Systems", "Newton's Laws and Horizontal Connected Systems", "Newton's Laws and Vertical Connected Systems", "Vertical Systems, touching", "Simple Pulleys", "Air Resistance and Terminal Velocity"]], ["Static and Dynamic Equilibrium", "Mechanics", ["Suspended Objects", "Rotational Dynamics & Equilibrium", "Moments", "Moments and Equilibrium"]], ["Energy, Work and Power", "Mechanics", ["What is Energy?", "Work", "Power and Efficiency"]], ["Momentum", "Mechanics", ["Introduction to Momentum", "Explosions and Pushing Apart", "Impulse 1", "Impulse 2", "Graphs of Momentum and Impulse", "Momentum and Newton's Laws", "Elastic and Inelastic Collisions", "Momentum in Two Dimensions"]], ["Materials", "Materials", ["Density", "Springs and Hooke's Law", "Springs in Parallel and in Series", "Springs, Work and Energy"]], ["Material Properties", "Materials", ["Stress, Strain and Young's Modulus - Part 1", "Stress, Strain and Young's Modulus - Part 2", "Loading and Unloading Materials"]], ["Introduction to Waves", "Waves", ["Mechanical Waves", "Properties of Mechanical Waves", "Graphing Waves and Particles", "What are Electromagnetic Waves?", "Properties of Electromagnetic Waves", "Polarisation"]], ["Wave Interactions", "Waves", ["Refraction", "Total Internal Reflection", "Total Internal Reflection in Optical Fibres"]], ["Interference, Diffraction and Stationary Waves", "Waves", ["Introduction to Interference", "Path Difference", "What is Phase Difference?", "Phase Difference on a Single Wave", "The Double Slit Experiment - Coherence and Fringes", "The Double Slit Experiment - Fringe Spacing", "Single Slit Diffraction", "Introduction to Diffraction Gratings", "Diffraction Grating - Fringe Spacing and Maximum Number of Orders", "Introduction to Stationary Waves", "Stationary Waves: Harmonics and Pitch"]], ["Quantum", "Quantum", ["The Photoelectric Effect and The Wave Model", "The Photoelectric Effect and The Particle Model", "The Electron Volt and Stopping Potential", "Ionisation", "Excitation and Photons", "Line Spectra and Fluorescence", "Wave-Particle Duality", "De Broglie Wavelengths"]], ["The Atom and Beyond", "Particles", ["The Atom", "Specific Charge", "Quarks", "Leptons", "Antiparticles", "Bosons and Exchange Particles", "Hadrons"]], ["Particles and Interactions", "Particles", ["Stable and Unstable Nuclei", "Conservation Laws and Further Interactions", "Particle Interaction Diagrams", "Annihilation and Pair Production"]], ["Electricity Introduction", "Electricity", ["Charge and Current", "Potential Difference and Voltage", "Resistance & Resistivity", "Power", "Superconductors"]], ["Circuits", "Electricity", ["Current and Potential Difference in Series and Parallel", "Resistors and Cells in Series and Parallel", "Component Characteristics", "Potential Dividers", "EMF & Internal Resistance"]], ["Measurements and Errors", "Measurements and errors", ["Variables", "Measurements", "Errors", "Uncertainties", "Results Tables", "Drawing Graphs", "Straight Line Graphs", "Uncertainty in Graphs", "Estimating Quantities"]], ["Foundation Maths", "Measurements and errors", ["Gradients and Areas of Curves", "Logarithms and Exponentials"]], ["Circular Motion", "Further mechanics", ["Introduction to Circular Motion", "Centripetal Force"]], ["Simple Harmonic Motion", "Further mechanics", ["Describing Simple Harmonic Motion", "Simple Harmonic Systems", "Energy in SHM", "Damping", "Resonance"]], ["Thermal Physics", "Thermal", ["Heat and Temperature", "Internal Energy", "Specific Heat Capacity", "Changing State"]], ["Ideal Gases & Kinetic Theory of Gases", "Thermal", ["The Properties of Gases", "Quantifying Gases (Moles)", "Experimenting on Gases (Gas Laws)", "Ideal Gases", "The Ideal Gas Equation", "Gases and Work", "The Kinetic Theory of Gases", "Kinetic Theory of Gases - Applications and Evidence"]], ["Introduction to Fields", "Fields", ["Fields - Introduction"]], ["Gravitational Force and Field", "Fields", ["Newton's Gravity", "Gravitational Fields", "Gravitational Potential Energy", "Gravitational Potential", "Orbits of Planets and Satellites"]], ["Electric Fields", "Fields", ["Coulomb's Law", "Electric Field Strength and Electric Field Lines", "Electric Potential and Potential Energy", "Equipotential Surfaces and Potential Gradient", "Comparing Gravitational and Electric Fields"]], ["Capacitors", "Fields", ["Introduction to Capacitors", "Capacitance", "Factors Affecting Capacitance", "Discharging a Capacitor", "Charging a Capacitor", "Energy Stored by a Capacitor"]], ["Magnetic Fields", "Fields", ["Current-Carrying Wires in Magnetic Fields", "Moving Charges in Magnetic Fields"]], ["Electromagnetic Induction", "Fields", ["Lenz's Law", "Faraday's Law", "Generating Alternating Current", "Analysing Alternating Current", "Transformers"]], ["Radioactivity", "Nuclear", ["Introduction to Radioactivity", "Alpha and Beta Radiation", "Gamma Radiation", "Hazards and Applications"]], ["Radioactive Decay", "Nuclear", ["Random Decay", "Radioactivity & The Natural Logarithm", "Half-life", "Applications"]], ["Nuclear Instability", "Nuclear", ["The N-Z Graph and Nuclear Energy Level Diagrams", "Nuclear Radius and Density"]], ["Nuclear Energy", "Nuclear", ["Mass and Energy", "Binding Energy", "Nuclear Fusion in the Solar System", "Induced Fission and Nuclear Reactors"]], ["Exam Questions", null, ["Exam Questions - Paper 1", "Exam Questions - Paper 2"]]]}, {"c": "Paper 3", "st": "Physics", "s": [["Required Practicals", "Required practicals", ["Required Practical 1: Stationary Waves", "Required Practical 2: Young's Double Slit & Diffraction Grating", "Required Practical 3: Determining g by Freefall", "Required Practical 4: Determination of the Young Modulus by a Simple Method", "Required Practical 5: Determination of Resistivity of a Wire", "Required Practical 6: Internal Resistance and EMF", "Required Practical 7: Investigation into Simple Harmonic Motion", "Required Practical 8: Investigation of Boyle's Law and Charles's Law", "Required Practical 9: Investigation of the Charge and Discharge of Capacitors", "Required Practical 10: Investigation into the Force on a Current-Carrying Wire in a Magnetic Field", "Required Practical 11: Investigate the Effect on Magnetic Flux Linkage by Varying the Angle Using a Search Coil", "Required Practical 12: Investigation into the Inverse Square Law for Gamma Radiation"]], ["Astrophysics (Optional Module)", "Astrophysics", ["Refracting Telescopes", "Reflecting Telescopes", "Resolving and Collecting Power", "Non-optical Telescopes", "Astronomical Distances", "Stars & Brightness", "Stars & Temperature", "Stars & Spectra", "Hertzsprung-Russell Diagrams", "When Massive Stars Die", "The Expanding Universe", "Quasars", "Exoplanets"]], ["Exam Questions", null, ["Exam Questions - Paper 3"]]]}]};
 const PAPER = {1:"Paper 1 · Epistemology and moral philosophy",2:"Paper 2 · God and mind"};
 
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
@@ -982,6 +999,7 @@ function philFor(n){
 function setFor(n){const out=[];
   for(const sub of ORDER){if(!state.subjects.includes(sub))continue;
     if(sub==="philosophy"){out.push(...philFor(n));continue}
+    if(sub==="maths"||sub==="physics"){const s=ulSetFor(sub,n);if(s){out.push(...s.map(idx=>({sub,idx,id:qid(sub,idx)})));continue}}
     const p=perm(sub),len=p.length;
     for(let j=0;j<PER_SUBJECT;j++){const idx=p[mod(n*PER_SUBJECT+j,len)];out.push({sub,idx,id:qid(sub,idx)})}}
   return out}
@@ -1014,10 +1032,11 @@ function render(){
     return `<li class="q${cls}"><span class="qn">${i+1}</span><div class="qbody">
       <div class="qmeta"><span class="subj">${BANK[q.sub].name} · ${esc(topic)}</span><span class="marks">[${mk} mark${mk>1?"s":""}]</span></div>
       <div class="qtext">${esc(txt)}</div>
+      ${(()=>{const o=ulLessonOfQ(q.sub,q.idx);return o?`<div class="uhint">Stuck? Watch on Uplearn: <b>${esc(o.name)}</b> (${esc(o.course)} › ${esc(o.sec)})</div>`:""})()}
       ${open?`<div class="ans"><span class="lbl">${label}</span>${esc(ans)}</div>
         <form class="score" data-id="${q.id}" data-max="${mk}"><label for="m-${q.id}">Your mark</label><input id="m-${q.id}" type="number" inputmode="numeric" min="0" max="${mk}" step="1" value="${e?e.s:""}" placeholder="–"> <span>/ ${mk}</span><button class="btn primary" type="submit">${e?"Update":"Save mark"}</button>${e?`<span class="saved">Saved</span>`:""}</form>`
       :`<div class="actions"><button type="button" class="btn primary" data-reveal="${q.id}">Show answer</button></div>`}
-    </div></li>`}).join("");
+    </div></li>`}).join("")+(view===TODAY?["maths","physics"].filter(s=>state.subjects.includes(s)&&!set.some(q=>q.sub===s)).map(s=>`<li class="locked">No ${BANK[s].name} questions yet: tick the Uplearn lessons you've done on the <a href="#uplearn">Uplearn tab</a> and questions on them will appear here.</li>`).join(""):"");
   const [s,t]=scoreOf(set,m),done=set.filter(q=>m[q.id]).length;
   $("paperScore").textContent=s+"/"+total+(done<set.length?" ("+done+" of "+set.length+" marked)":"");
   const [ts,tt]=scoreOf(setFor(TODAY),state.marks[key(TODAY)]||{});
@@ -1026,7 +1045,7 @@ function render(){
   $("allTime").textContent=Object.values(state.marks).reduce((a,o)=>a+Object.keys(o).length,0);
   let strip="";for(let n=TODAY-20;n<=TODAY;n++){const st=dayStatus(n);strip+=`<i class="${st==="none"?"":st}${n===TODAY?" today":""}" title="${key(n)}"></i>`}
   $("strip").innerHTML=strip;
-  renderProgress();if(!$("view-tracker").hidden)renderTracker();
+  renderProgress();if(!$("view-tracker").hidden)renderTracker();if(!$("view-uplearn").hidden)renderUplearn();
   if(window.fillTopics)window.fillTopics();
 }
 $("qs").addEventListener("click",e=>{const b=e.target.closest("button[data-reveal]");if(!b)return;revealed.add(key(view)+b.dataset.reveal);render();
@@ -1054,6 +1073,7 @@ function topicStats(){const by={};
   return res}
 function topicsOf(sub){if(sub==="philosophy")return PHIL_TOPICS.map(([t,p])=>({t,p})).sort((a,b)=>a.p-b.p);
   if(sub==="maths")return MATHS_TOPICS.map(([t,p])=>({t,p}));
+  if(sub==="physics")return PHYS_TOPICS.map(t=>({t}));
   const seen=[];for(const q of BANK[sub].qs)if(!seen.includes(q[3]))seen.push(q[3]);return seen.map(t=>({t}))}
 function doneList(sub,t,stp){const out=[];
   if(!window.QSUB){window.QSUB={};BANK.philosophy.qs.forEach((q,i)=>{if(q[4])QSUB[qid("philosophy",i)]=q[4]})}
@@ -1194,12 +1214,80 @@ function trackerSheets(){const st=topicStats(),{L,last}=trkLatest(),sheets=[],H=
   return sheets}
 $("trkXlsx").addEventListener("click",()=>{const b=xlsxBlob(trackerSheets()),u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download="Revision tracker "+key(TODAY)+".xlsx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)});
 
+// ---- Uplearn planner: daily lessons, tick-off, and lesson-gated Maths/Physics questions
+const ULIDX=(()=>{const L=[],by={};let n=0;
+  for(const sub in UPLEARN)for(const c of UPLEARN[sub])for(const [sec,top,ls] of c.s)for(const l of ls){const name=typeof l==="string"?l:l[0],topic=typeof l==="string"?top:l[1];
+    const o={id:"ul"+hash(sub+"|"+c.c+"|"+sec+"|"+name),sub,course:c.c,stream:c.st,sec,name,topic,n:n++};L.push(o);if(!by[sub+"|"+name])by[sub+"|"+name]=o}
+  return {L,by}})();
+function ul(){if(!state.ul)state.ul={done:{},deadline:"2027-03-31",plan:{}};state.ul.done=state.ul.done||{};state.ul.plan=state.ul.plan||{};return state.ul}
+const ulDone=o=>!!ul().done[o.id];
+function ulLessonOfQ(sub,idx){const q=BANK[sub].qs[idx];return sub!=="philosophy"&&q[4]?ULIDX.by[sub+"|"+q[4]]:null}
+function ulDaysLeft(){const d=new Date(ul().deadline+"T12:00:00"),t=new Date(key(TODAY)+"T12:00:00");return Math.max(1,Math.round((d-t)/864e5)+1)}
+function ulPlanToday(){const u=ul(),k=key(TODAY);if(u.plan[k])return u.plan[k];
+  const left=ULIDX.L.filter(o=>!ulDone(o)),per=Math.max(1,Math.ceil(left.length/ulDaysLeft()));
+  const streams={};for(const o of left)(streams[o.stream]=streams[o.stream]||[]).push(o);
+  const names=Object.keys(streams),took={};names.forEach(s=>took[s]=0);const out=[];
+  for(let i=0;i<per&&out.length<left.length;i++){let best=null,bv=-1;for(const s of names){const r=streams[s].length-took[s];if(r<=0)continue;const v=r/(took[s]+1);if(v>bv){bv=v;best=s}}
+    if(!best)break;out.push(streams[best][took[best]++].id)}
+  u.plan[k]=out;for(const d in u.plan)if(d<key(TODAY-30))delete u.plan[d];save();return out}
+function ulTick(id,on){const u=ul();if(on)u.done[id]=key(TODAY);else delete u.done[id];
+  // refresh today's Maths/Physics questions if none have been marked yet, so new lessons come in
+  const k=key(TODAY),m=state.marks[k]||{};state.qsets=state.qsets||{};const qs=state.qsets[k];
+  if(qs)for(const sub of ["maths","physics"])if(qs[sub]&&!qs[sub].some(i=>m[qid(sub,i)]))delete qs[sub];
+  save();render();renderUplearn()}
+// When was each topic last practised (marks) or learnt (ticks)?
+function ulTopicLast(sub){const last={};for(const d of Object.keys(state.marks)){const m=state.marks[d],dd=d.slice(0,10);for(const id in m){const e=m[id];if(e&&e.sub===sub&&e.t&&e.m&&(!last[e.t]||dd>last[e.t]))last[e.t]=dd}}
+  const learnt={};for(const o of ULIDX.L)if(o.sub===sub&&o.topic){const d=ul().done[o.id];if(d&&(!learnt[o.topic]||d>learnt[o.topic]))learnt[o.topic]=d}
+  return {last,learnt}}
+const GAP={r:2,a:5,g:12,n:2};
+function ulDue(sub){const st=topicStats(),{last,learnt}=ulTopicLast(sub),out=[];
+  for(const {t} of topicsOf(sub)){if(!learnt[t])continue;const ref=last[t]&&last[t]>learnt[t]?last[t]:learnt[t];const x=st[sub+"|"+t],b=x?band(x.r):"n";
+    const ago=daysAgo(ref);if(!last[t]||ago>=GAP[b])out.push({t,ago,b,never:!last[t],over:ago-GAP[b]})}
+  return out.sort((a,b)=>b.over-a.over)}
+// Pick today's questions for a lesson-gated subject and keep them fixed for the day
+function ulSetFor(sub,n){const k=key(n);state.qsets=state.qsets||{};const saved=state.qsets[k]&&state.qsets[k][sub];if(saved)return saved;
+  if(n!==TODAY)return null;
+  const qs=BANK[sub].qs,open=qs.map((q,i)=>i).filter(i=>{const o=ulLessonOfQ(sub,i);return o&&ulDone(o)});
+  const r=rng(k+sub),pickFrom=(arr)=>arr.length?arr[Math.floor(r()*arr.length)]:null,used=new Set(),out=[];
+  const lastScore={};for(const d of Object.keys(state.marks).sort()){const m=state.marks[d];qs.forEach((q,i)=>{const e=m[qid(sub,i)];if(e)lastScore[i]={r:e.s/e.m,d:d.slice(0,10)}})}
+  const fresh=arr=>{const a=arr.filter(i=>!used.has(i)),nd=a.filter(i=>!lastScore[i]);if(nd.length)return nd;const old=a.filter(i=>daysAgo(lastScore[i].d)>=3);return old.length?old.sort((x,y)=>lastScore[x].r-lastScore[y].r).slice(0,4):a};
+  const add=i=>{if(i!=null&&!used.has(i)&&out.length<PER_SUBJECT){used.add(i);out.push(i)}};
+  // 1) something from a lesson ticked today
+  add(pickFrom(fresh(open.filter(i=>ul().done[ulLessonOfQ(sub,i).id]===k))));
+  // 2) topics that are due for practice
+  for(const d of ulDue(sub))add(pickFrom(fresh(open.filter(i=>qs[i][3]===d.t))));
+  // 3) anything else unlocked
+  while(out.length<PER_SUBJECT){const f=fresh(open);if(!f.length)break;add(pickFrom(f))}
+  if(!state.qsets[k])state.qsets[k]={};state.qsets[k][sub]=out;
+  for(const d in state.qsets)if(d<key(TODAY-60))delete state.qsets[d];
+  save();return out}
+function renderUplearn(){if($("view-uplearn").hidden)return;const u=ul(),plan=ulPlanToday(),k=key(TODAY);
+  const tot={maths:0,physics:0},dn={maths:0,physics:0};for(const o of ULIDX.L){tot[o.sub]++;if(ulDone(o))dn[o.sub]++}
+  const left=ULIDX.L.filter(o=>!ulDone(o)).length,per=Math.ceil(left/ulDaysLeft());
+  const row=o=>{const d=u.done[o.id];return `<label class="ul-l${d?" done":""}"><input type="checkbox" data-ul="${o.id}" ${d?"checked":""}><span><b>${esc(o.name)}</b><small>${BANK[o.sub].name} · ${esc(o.course)} › ${esc(o.sec)}${d?" · done "+ukDate(d):""}</small></span></label>`};
+  const todays=plan.map(id=>ULIDX.L.find(o=>o.id===id)).filter(Boolean);const tDone=todays.filter(ulDone).length;
+  let h=`<div class="ul-stats"><div class="stat"><b>${dn.maths}/${tot.maths}</b><span>Maths lessons done</span></div><div class="stat"><b>${dn.physics}/${tot.physics}</b><span>Physics lessons done</span></div><div class="stat"><b>${per}</b><span>a day to finish by ${new Date(u.deadline+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}</span></div></div>`;
+  h+=`<div class="panel" style="gap:8px"><div class="trk-head"><h2 class="trk-h">Today's lessons</h2><span class="daytype">${tDone} of ${todays.length} done</span></div>`+
+    (todays.length?`<div class="ul-list">${todays.map(row).join("")}</div>`:`<p class="focus" style="margin:0">You've finished every Uplearn lesson. Amazing.</p>`)+
+    (tDone===todays.length&&todays.length?`<p class="focus" style="margin:0;background:var(--good-soft)">Today's lessons are done. Your Maths and Physics questions on Today's paper now include them.</p>`:"")+`</div>`;
+  const due=["maths","physics"].flatMap(s=>ulDue(s).map(d=>Object.assign(d,{s})));
+  h+=`<div class="panel" style="gap:8px"><h2 class="trk-h">Time to practise again</h2>`+(due.length?`<ul class="ul-due">${due.slice(0,8).map(d=>`<li><b>${esc(d.t)}</b> <span class="daytype">${BANK[d.s].name} · ${d.never?"learnt "+d.ago+" day"+(d.ago===1?"":"s")+" ago, no questions yet":"last practised "+d.ago+" days ago"}</span></li>`).join("")}</ul><p class="daytype" style="margin:0">Today's paper puts these first. Red topics come back after 2 days, amber after 5, green after 12.</p>`:`<p class="daytype" style="margin:0">Nothing overdue. Tick lessons as you finish them and topics will come back here when it's been a while.</p>`)+`</div>`;
+  h+=`<div class="panel" style="gap:8px"><h2 class="trk-h">All lessons</h2><p class="daytype" style="margin:0">Tick anything you've already done on Uplearn. Maths and Physics questions only come from lessons you've ticked.</p>`;
+  for(const sub of ["maths","physics"])for(const c of UPLEARN[sub]){h+=`<details class="ul-c"><summary><b>${BANK[sub].name}: ${esc(c.c)}</b> <span class="daytype">${ULIDX.L.filter(o=>o.sub===sub&&o.course===c.c&&ulDone(o)).length}/${ULIDX.L.filter(o=>o.sub===sub&&o.course===c.c).length}</span></summary>`;
+    for(const [sec] of c.s){const ls=ULIDX.L.filter(o=>o.sub===sub&&o.course===c.c&&o.sec===sec);h+=`<div class="ul-sec"><div class="ul-sh">${esc(sec)} <span class="daytype">${ls.filter(ulDone).length}/${ls.length}</span></div>${ls.map(row).join("")}</div>`}
+    h+=`</details>`}
+  h+=`<label class="daytype">Finish everything by <input type="date" id="ulDeadline" value="${esc(u.deadline)}"></label><p class="daytype" style="margin:0">Optional GCSE-level lessons aren't included. Today's lessons are fixed for the day; anything you don't finish moves to tomorrow.</p></div>`;
+  const open=[...document.querySelectorAll("#ulBody details[open]")].map(d=>d.querySelector("summary").textContent);
+  $("ulBody").innerHTML=h;document.querySelectorAll("#ulBody details").forEach(d=>{if(open.includes(d.querySelector("summary").textContent))d.open=true})}
+$("ulBody").addEventListener("change",e=>{const c=e.target.closest("[data-ul]");if(c){ulTick(c.dataset.ul,c.checked);return}
+  if(e.target.id==="ulDeadline"&&e.target.value){ul().deadline=e.target.value;delete ul().plan[key(TODAY)];save();renderUplearn()}});
+
 // ---- Tabs
-function showTab(name){const tabs=["today","progress","tracker","tutor"];if(!tabs.includes(name))name="today";
+function showTab(name){const tabs=["today","progress","uplearn","tracker","tutor"];if(!tabs.includes(name))name="today";
   for(const t of tabs){$("view-"+t).hidden=t!==name;$("tab-"+t).setAttribute("aria-selected",String(t===name))}
-  document.querySelector("h1").textContent=({today:"Today's revision paper",progress:"Your topic ratings",tracker:"Your revision tracker",tutor:"Revise with the tutor"})[name];
-  document.body.classList.toggle("wide",name==="tracker");if(name==="tracker")renderTracker()}
-for(const t of ["today","progress","tracker","tutor"])$("tab-"+t).onclick=()=>{location.hash=t};
+  document.querySelector("h1").textContent=({today:"Today's revision paper",progress:"Your topic ratings",tracker:"Your revision tracker",uplearn:"Your Uplearn plan",tutor:"Revise with the tutor"})[name];
+  document.body.classList.toggle("wide",name==="tracker");if(name==="tracker")renderTracker();if(name==="uplearn")renderUplearn()}
+for(const t of ["today","progress","uplearn","tracker","tutor"])$("tab-"+t).onclick=()=>{location.hash=t};
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1));
 
@@ -1250,7 +1338,7 @@ const ai=Ai.getAI(app,{backend:new Ai.GoogleAIBackend()});
 const box=$("account"), who=$("who"), inBtn=$("signin"), outBtn=$("signout");
 box.hidden=false;
 let ref=null,timer=null,user=null;
-window.cloudSave=()=>{if(!ref)return;clearTimeout(timer);timer=setTimeout(()=>Fs.setDoc(ref,{subjects:state.subjects,marks:state.marks,updated:Date.now()}).catch(()=>{}),600)};
+window.cloudSave=()=>{if(!ref)return;clearTimeout(timer);timer=setTimeout(()=>Fs.setDoc(ref,{subjects:state.subjects,marks:state.marks,ul:state.ul||null,qsets:state.qsets||{},updated:Date.now()}).catch(()=>{}),600)};
 inBtn.onclick=()=>{const prov=new Au.GoogleAuthProvider();Au.signInWithPopup(auth,prov).catch(err=>{if(err&&err.code==="auth/popup-blocked")Au.signInWithRedirect(auth,prov);else who.textContent="Sign-in didn't finish. Please try again."})};
 outBtn.onclick=()=>Au.signOut(auth);
 Au.onAuthStateChanged(auth,async u=>{
@@ -1265,6 +1353,9 @@ Au.onAuthStateChanged(auth,async u=>{
       const merged=remote.marks||{};
       for(const d in state.marks){merged[d]=Object.assign({},merged[d]||{},state.marks[d])}
       state.marks=merged;
+      if(remote.ul){const L=ul(),R=remote.ul;L.done=Object.assign({},R.done||{},L.done);L.plan=Object.assign({},R.plan||{},L.plan);if(!store("rev.state.v2")||!store("rev.state.v2").ul)L.deadline=R.deadline||L.deadline}
+      if(remote.qsets){state.qsets=Object.assign({},remote.qsets,state.qsets||{})}
+      {const k=key(TODAY),m=state.marks[k]||{},q=state.qsets&&state.qsets[k];if(q)for(const s of ["maths","physics"])if(q[s]&&!q[s].some(i=>m[qid(s,i)]))delete q[s]}
       migrate();
       if(Array.isArray(remote.subjects)&&remote.subjects.length&&!store("rev.state.v2")) state.subjects=remote.subjects;
     }
