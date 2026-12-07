@@ -271,33 +271,123 @@ ul.done .dm{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-num
 // Each question: [question, mark scheme, marks, topic]
 const BANK = {
   maths: {name:"Maths", board:"Edexcel", qs:[
-    ["Differentiate y = x³ sin x.","dy/dx = 3x² sin x + x³ cos x (product rule).",3,"Pure"],
-    ["Find ∫ 1/(2x + 1) dx.","½ ln|2x + 1| + c",2,"Pure"],
-    ["A geometric series has first term 12 and common ratio ⅓. Find its sum to infinity.","S∞ = a/(1 − r) = 12 ÷ ⅔ = 18",2,"Pure"],
-    ["Solve 2ˣ = 7, giving x to 3 significant figures.","x = ln 7 / ln 2 = 2.81",2,"Pure"],
-    ["Write 3 sin x + 4 cos x in the form R sin(x + α), with R > 0 and 0 < α < 90°.","R = √(3² + 4²) = 5. tan α = 4/3 so α = 53.1°. So 5 sin(x + 53.1°).",4,"Pure"],
-    ["Find the coefficient of x³ in the expansion of (1 + 2x)⁵.","⁵C₃ × 2³ = 10 × 8 = 80",2,"Pure"],
-    ["Differentiate y = ln(cos x).","dy/dx = −sin x / cos x = −tan x (chain rule).",2,"Pure"],
-    ["Find the coordinates of the stationary point of y = x² − 6x + 5 and state its nature.","dy/dx = 2x − 6 = 0 gives x = 3, y = −4. d²y/dx² = 2 > 0, so (3, −4) is a minimum.",3,"Pure"],
-    ["Find the equation of the tangent to y = x² + 1 at the point (2, 5).","Gradient = 2x = 4. y − 5 = 4(x − 2), so y = 4x − 3.",3,"Pure"],
-    ["Prove by contradiction that √2 is irrational.","Assume √2 = a/b with a, b integers with no common factor. Then a² = 2b², so a² is even, so a is even: a = 2k. Then 4k² = 2b², so b² = 2k² and b is even. Both even contradicts no common factor, so √2 is irrational.",4,"Pure"],
-    ["Find ∫ x eˣ dx.","Integration by parts with u = x, dv/dx = eˣ: x eˣ − ∫ eˣ dx = x eˣ − eˣ + c",3,"Pure"],
-    ["Express (3x + 5)/((x + 1)(x + 3)) in partial fractions.","A/(x + 1) + B/(x + 3). x = −1: 2 = 2A so A = 1. x = −3: −4 = −2B so B = 2. Answer 1/(x + 1) + 2/(x + 3).",3,"Pure"],
-    ["A curve has parametric equations x = t², y = 2t. Find dy/dx in terms of t.","dy/dx = (dy/dt)/(dx/dt) = 2/(2t) = 1/t",2,"Pure"],
-    ["Find the sum of the first 20 terms of the arithmetic series 3 + 7 + 11 + …","a = 3, d = 4. S₂₀ = 20/2 × (2×3 + 19×4) = 10 × 82 = 820",2,"Pure"],
-    ["Solve sin 2x = sin x for 0 ≤ x ≤ 360°.","2 sin x cos x − sin x = 0, so sin x (2 cos x − 1) = 0. sin x = 0 gives 0°, 180°, 360°. cos x = ½ gives 60°, 300°.",4,"Pure"],
-    ["Write down the Newton–Raphson formula.","xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)",1,"Pure"],
-    ["Find the magnitude of the vector 2i + 3j − 6k.","√(4 + 9 + 36) = √49 = 7",2,"Pure"],
-    ["X ~ B(10, 0.3). Find P(X = 2) to 4 decimal places.","¹⁰C₂ × 0.3² × 0.7⁸ = 45 × 0.09 × 0.05765 = 0.2335",2,"Statistics"],
-    ["X ~ N(50, 4²). Find P(X > 58).","z = (58 − 50)/4 = 2. P(Z > 2) = 1 − 0.9772 = 0.0228",2,"Statistics"],
-    ["You want to test whether a coin is biased towards heads. Write suitable hypotheses.","H₀: p = 0.5, H₁: p > 0.5, where p is the probability of getting a head. (One-tailed test.)",2,"Statistics"],
-    ["P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2. Find P(A | B) and say whether A and B are independent.","P(A | B) = 0.2/0.5 = 0.4. This equals P(A) (and P(A)P(B) = 0.2 = P(A ∩ B)), so A and B are independent.",3,"Statistics"],
-    ["Which two years of weather data does the Edexcel large data set cover?","1987 and 2015 (May to October), from UK and overseas weather stations.",1,"Statistics"],
-    ["A particle has initial velocity 4 m s⁻¹ and constant acceleration 2 m s⁻². Find its velocity and displacement after 3 s.","v = u + at = 4 + 6 = 10 m s⁻¹. s = ut + ½at² = 12 + 9 = 21 m.",3,"Mechanics"],
-    ["A 5 kg box on a horizontal floor is pulled by a horizontal 20 N force against a 5 N frictional force. Find its acceleration.","F = ma: 20 − 5 = 5a, so a = 3 m s⁻².",2,"Mechanics"],
-    ["A uniform rod of length 4 m and mass 10 kg rests horizontally on two supports at its ends. Find the reaction at each support. (g = 9.8 m s⁻²)","By symmetry each reaction is half the weight: 10 × 9.8 ÷ 2 = 49 N.",2,"Mechanics"],
-    ["A ball is thrown horizontally at 10 m s⁻¹ from a height of 4.9 m. How far does it travel horizontally before landing? (g = 9.8 m s⁻²)","Vertically: 4.9 = ½ × 9.8 × t², so t = 1 s. Horizontally: 10 × 1 = 10 m.",3,"Mechanics"],
-    ["Write the inequality linking friction F, the coefficient of friction μ and the normal reaction R. When does equality hold?","F ≤ μR. F = μR when friction is limiting, that is when the object is on the point of moving or is moving.",2,"Mechanics"]
+    ["Differentiate y = x³ sin x.","dy/dx = 3x² sin x + x³ cos x (product rule).",3,"Differentiation"],
+    ["Find ∫ 1/(2x + 1) dx.","½ ln|2x + 1| + c",2,"Integration"],
+    ["A geometric series has first term 12 and common ratio ⅓. Find its sum to infinity.","S∞ = a/(1 − r) = 12 ÷ ⅔ = 18",2,"Sequences and series"],
+    ["Solve 2ˣ = 7, giving x to 3 significant figures.","x = ln 7 / ln 2 = 2.81",2,"Exponentials and logarithms"],
+    ["Write 3 sin x + 4 cos x in the form R sin(x + α), with R > 0 and 0 < α < 90°.","R = √(3² + 4²) = 5. tan α = 4/3 so α = 53.1°. So 5 sin(x + 53.1°).",4,"Trigonometry"],
+    ["Find the coefficient of x³ in the expansion of (1 + 2x)⁵.","⁵C₃ × 2³ = 10 × 8 = 80",2,"Sequences and series"],
+    ["Differentiate y = ln(cos x).","dy/dx = −sin x / cos x = −tan x (chain rule).",2,"Differentiation"],
+    ["Find the coordinates of the stationary point of y = x² − 6x + 5 and state its nature.","dy/dx = 2x − 6 = 0 gives x = 3, y = −4. d²y/dx² = 2 > 0, so (3, −4) is a minimum.",3,"Differentiation"],
+    ["Find the equation of the tangent to y = x² + 1 at the point (2, 5).","Gradient = 2x = 4. y − 5 = 4(x − 2), so y = 4x − 3.",3,"Differentiation"],
+    ["Prove by contradiction that √2 is irrational.","Assume √2 = a/b with a, b integers with no common factor. Then a² = 2b², so a² is even, so a is even: a = 2k. Then 4k² = 2b², so b² = 2k² and b is even. Both even contradicts no common factor, so √2 is irrational.",4,"Proof"],
+    ["Find ∫ x eˣ dx.","Integration by parts with u = x, dv/dx = eˣ: x eˣ − ∫ eˣ dx = x eˣ − eˣ + c",3,"Integration"],
+    ["Express (3x + 5)/((x + 1)(x + 3)) in partial fractions.","A/(x + 1) + B/(x + 3). x = −1: 2 = 2A so A = 1. x = −3: −4 = −2B so B = 2. Answer 1/(x + 1) + 2/(x + 3).",3,"Algebra and functions"],
+    ["A curve has parametric equations x = t², y = 2t. Find dy/dx in terms of t.","dy/dx = (dy/dt)/(dx/dt) = 2/(2t) = 1/t",2,"Differentiation"],
+    ["Find the sum of the first 20 terms of the arithmetic series 3 + 7 + 11 + …","a = 3, d = 4. S₂₀ = 20/2 × (2×3 + 19×4) = 10 × 82 = 820",2,"Sequences and series"],
+    ["Solve sin 2x = sin x for 0 ≤ x ≤ 360°.","2 sin x cos x − sin x = 0, so sin x (2 cos x − 1) = 0. sin x = 0 gives 0°, 180°, 360°. cos x = ½ gives 60°, 300°.",4,"Trigonometry"],
+    ["Write down the Newton–Raphson formula.","xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)",1,"Numerical methods"],
+    ["Find the magnitude of the vector 2i + 3j − 6k.","√(4 + 9 + 36) = √49 = 7",2,"Vectors"],
+    ["X ~ B(10, 0.3). Find P(X = 2) to 4 decimal places.","¹⁰C₂ × 0.3² × 0.7⁸ = 45 × 0.09 × 0.05765 = 0.2335",2,"Statistical distributions"],
+    ["X ~ N(50, 4²). Find P(X > 58).","z = (58 − 50)/4 = 2. P(Z > 2) = 1 − 0.9772 = 0.0228",2,"Statistical distributions"],
+    ["You want to test whether a coin is biased towards heads. Write suitable hypotheses.","H₀: p = 0.5, H₁: p > 0.5, where p is the probability of getting a head. (One-tailed test.)",2,"Hypothesis testing"],
+    ["P(A) = 0.4, P(B) = 0.5 and P(A ∩ B) = 0.2. Find P(A | B) and say whether A and B are independent.","P(A | B) = 0.2/0.5 = 0.4. This equals P(A) (and P(A)P(B) = 0.2 = P(A ∩ B)), so A and B are independent.",3,"Probability"],
+    ["Which two years of weather data does the Edexcel large data set cover?","1987 and 2015 (May to October), from UK and overseas weather stations.",1,"Data presentation and interpretation"],
+    ["A particle has initial velocity 4 m s⁻¹ and constant acceleration 2 m s⁻². Find its velocity and displacement after 3 s.","v = u + at = 4 + 6 = 10 m s⁻¹. s = ut + ½at² = 12 + 9 = 21 m.",3,"Kinematics"],
+    ["A 5 kg box on a horizontal floor is pulled by a horizontal 20 N force against a 5 N frictional force. Find its acceleration.","F = ma: 20 − 5 = 5a, so a = 3 m s⁻².",2,"Forces and Newton's laws"],
+    ["A uniform rod of length 4 m and mass 10 kg rests horizontally on two supports at its ends. Find the reaction at each support. (g = 9.8 m s⁻²)","By symmetry each reaction is half the weight: 10 × 9.8 ÷ 2 = 49 N.",2,"Moments"],
+    ["A ball is thrown horizontally at 10 m s⁻¹ from a height of 4.9 m. How far does it travel horizontally before landing? (g = 9.8 m s⁻²)","Vertically: 4.9 = ½ × 9.8 × t², so t = 1 s. Horizontally: 10 × 1 = 10 m.",3,"Kinematics"],
+    ["Write the inequality linking friction F, the coefficient of friction μ and the normal reaction R. When does equality hold?","F ≤ μR. F = μR when friction is limiting, that is when the object is on the point of moving or is moving.",2,"Forces and Newton's laws"],
+    ["Prove that the sum of any three consecutive integers is divisible by 3.", "n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1), which is a multiple of 3.", 3, "Proof"],
+    ["Prove that n² − n is even for every integer n.", "n² − n = n(n − 1), the product of two consecutive integers. One of them must be even, so the product is even.", 3, "Proof"],
+    ["Disprove by counter-example: 'n² + n + 41 is prime for every positive integer n.'", "n = 40: 1600 + 40 + 41 = 1681 = 41², which is not prime.", 2, "Proof"],
+    ["Prove by contradiction that there are infinitely many prime numbers.", "Assume finitely many primes p₁, …, pₙ. Let N = p₁p₂…pₙ + 1. N leaves remainder 1 when divided by every pᵢ, so none divides it; so N is prime or has a prime factor not in the list. Contradiction, so there are infinitely many primes.", 4, "Proof"],
+    ["Prove that (n + 3)² − (n − 3)² is a multiple of 12 for every integer n.", "(n² + 6n + 9) − (n² − 6n + 9) = 12n, which is a multiple of 12.", 2, "Proof"],
+    ["Simplify (x² − 9)/(x² + x − 6).", "(x − 3)(x + 3)/((x + 3)(x − 2)) = (x − 3)/(x − 2).", 2, "Algebra and functions"],
+    ["f(x) = 2x + 3 and g(x) = x². Find fg(x) and gf(x).", "fg(x) = f(x²) = 2x² + 3. gf(x) = g(2x + 3) = (2x + 3)².", 2, "Algebra and functions"],
+    ["Find the inverse of f(x) = (3x − 1)/2.", "y = (3x − 1)/2 → 2y = 3x − 1 → x = (2y + 1)/3. So f⁻¹(x) = (2x + 1)/3.", 2, "Algebra and functions"],
+    ["Solve |2x − 3| = 5.", "2x − 3 = 5 → x = 4, or 2x − 3 = −5 → x = −1.", 2, "Algebra and functions"],
+    ["Show that (x − 2) is a factor of x³ − 3x² − 4x + 12, then factorise it fully.", "f(2) = 8 − 12 − 8 + 12 = 0, so (x − 2) is a factor (factor theorem). Dividing: (x − 2)(x² − x − 6) = (x − 2)(x − 3)(x + 2).", 4, "Algebra and functions"],
+    ["Solve the inequality x² − 5x + 6 < 0.", "(x − 2)(x − 3) < 0, so 2 < x < 3.", 2, "Algebra and functions"],
+    ["Describe the transformation that maps y = f(x) onto y = f(x − 2) + 3.", "A translation by the vector (2, 3): 2 right and 3 up.", 1, "Algebra and functions"],
+    ["Find the equation of the line through (1, 4) and (3, 10) in the form y = mx + c.", "m = (10 − 4)/(3 − 1) = 3. 4 = 3(1) + c so c = 1. y = 3x + 1.", 2, "Coordinate geometry"],
+    ["Find the equation of the line perpendicular to y = 2x − 1 that passes through (4, 3).", "Perpendicular gradient = −½. y − 3 = −½(x − 4), so y = −½x + 5.", 3, "Coordinate geometry"],
+    ["A circle has equation x² + y² − 6x + 4y − 12 = 0. Find its centre and radius.", "Complete the square: (x − 3)² + (y + 2)² = 12 + 9 + 4 = 25. Centre (3, −2), radius 5.", 3, "Coordinate geometry"],
+    ["Find the cartesian equation of the curve x = 2t + 1, y = t².", "t = (x − 1)/2, so y = (x − 1)²/4.", 2, "Coordinate geometry"],
+    ["Find the points where the line y = x + 1 meets the circle x² + y² = 13.", "x² + (x + 1)² = 13 → 2x² + 2x − 12 = 0 → x² + x − 6 = 0 → x = 2 or x = −3. Points (2, 3) and (−3, −2).", 4, "Coordinate geometry"],
+    ["u₁ = 2 and uₙ₊₁ = 3uₙ − 1. Find u₂, u₃ and u₄.", "u₂ = 5, u₃ = 14, u₄ = 41.", 2, "Sequences and series"],
+    ["Find the first three terms of the binomial expansion of (1 + 3x)^(−½) in ascending powers of x, and state the values of x for which it is valid.", "1 + (−½)(3x) + (−½)(−3/2)/2 × (3x)² = 1 − (3/2)x + (27/8)x². Valid for |3x| < 1, i.e. |x| < 1/3.", 4, "Sequences and series"],
+    ["Evaluate Σ (2r + 1) from r = 1 to 10.", "2 × (1 + 2 + … + 10) + 10 = 2 × 55 + 10 = 120.", 2, "Sequences and series"],
+    ["The second term of a geometric sequence is 6 and the fifth term is 162. Find the first term and the common ratio.", "ar = 6, ar⁴ = 162 → r³ = 27 → r = 3, a = 2.", 3, "Sequences and series"],
+    ["Convert 150° to radians, and find the arc length of a sector of radius 6 cm with that angle.", "150° = 5π/6 rad. Arc length = rθ = 6 × 5π/6 = 5π ≈ 15.7 cm.", 3, "Trigonometry"],
+    ["Show that tan x + cot x ≡ 2 cosec 2x.", "tan x + cot x = (sin²x + cos²x)/(sin x cos x) = 1/(sin x cos x) = 1/(½ sin 2x) = 2/sin 2x = 2 cosec 2x.", 3, "Trigonometry"],
+    ["For a small angle θ in radians, write down approximations for sin θ, cos θ and tan θ.", "sin θ ≈ θ, cos θ ≈ 1 − θ²/2, tan θ ≈ θ.", 2, "Trigonometry"],
+    ["Solve 2cos²x + 3sin x = 3 for 0 ≤ x ≤ 360°.", "2(1 − sin²x) + 3sin x = 3 → 2sin²x − 3sin x + 1 = 0 → (2sin x − 1)(sin x − 1) = 0. sin x = ½: x = 30°, 150°. sin x = 1: x = 90°.", 5, "Trigonometry"],
+    ["Write down the exact values of sin 60°, cos 45° and tan 30°.", "sin 60° = √3/2, cos 45° = √2/2 (1/√2), tan 30° = √3/3 (1/√3).", 2, "Trigonometry"],
+    ["Solve log₂x + log₂(x − 2) = 3.", "log₂(x(x − 2)) = 3 → x² − 2x = 8 → (x − 4)(x + 2) = 0. x = 4 (x = −2 rejected, as log of a negative is undefined).", 3, "Exponentials and logarithms"],
+    ["Write 2 log 5 + log 4 as a single logarithm, and evaluate it when the base is 10.", "log 25 + log 4 = log 100 = 2.", 2, "Exponentials and logarithms"],
+    ["A population is modelled by P = 200e^(0.05t). Find P when t = 10, and the value of t when P = 600.", "P = 200e^0.5 ≈ 330. 600 = 200e^(0.05t) → e^(0.05t) = 3 → t = 20 ln 3 ≈ 22.0.", 3, "Exponentials and logarithms"],
+    ["Solve e^(2x) − 5eˣ + 6 = 0.", "Let u = eˣ: u² − 5u + 6 = 0 → u = 2 or 3. x = ln 2 or x = ln 3.", 3, "Exponentials and logarithms"],
+    ["Explain how taking logs turns y = axⁿ into a straight-line graph.", "log y = n log x + log a. Plotting log y against log x gives a straight line with gradient n and intercept log a.", 2, "Exponentials and logarithms"],
+    ["Differentiate y = (3x² + 1)⁵.", "Chain rule: dy/dx = 5(3x² + 1)⁴ × 6x = 30x(3x² + 1)⁴.", 2, "Differentiation"],
+    ["Differentiate y = eˣ/(x + 1).", "Quotient rule: dy/dx = (eˣ(x + 1) − eˣ)/(x + 1)² = xeˣ/(x + 1)².", 3, "Differentiation"],
+    ["Find dy/dx in terms of x and y for x² + y² = 4xy.", "2x + 2y dy/dx = 4y + 4x dy/dx → dy/dx(2y − 4x) = 4y − 2x → dy/dx = (2y − x)/(y − 2x).", 4, "Differentiation"],
+    ["Differentiate f(x) = x² from first principles.", "f′(x) = lim h→0 ((x + h)² − x²)/h = lim h→0 (2xh + h²)/h = lim h→0 (2x + h) = 2x.", 3, "Differentiation"],
+    ["Find ∫ (3x² − 4x + 5) dx.", "x³ − 2x² + 5x + c.", 2, "Integration"],
+    ["Evaluate ∫ cos x dx from 0 to π/2.", "[sin x] from 0 to π/2 = 1 − 0 = 1.", 2, "Integration"],
+    ["Use the substitution u = x² + 1 to find ∫ 2x(x² + 1)³ dx.", "du = 2x dx, so ∫ u³ du = u⁴/4 + c = (x² + 1)⁴/4 + c.", 3, "Integration"],
+    ["Find the area of the region enclosed by y = x² and y = 4.", "Intersections x = ±2. Area = ∫ (4 − x²) dx from −2 to 2 = [4x − x³/3] = (8 − 8/3) − (−8 + 8/3) = 32/3.", 4, "Integration"],
+    ["Solve dy/dx = 2xy, given that y = 3 when x = 0.", "Separate: ∫ 1/y dy = ∫ 2x dx → ln y = x² + c. y = Ae^(x²); y = 3 at x = 0 gives A = 3, so y = 3e^(x²).", 4, "Integration"],
+    ["Show that f(x) = x³ − 2x − 5 has a root between x = 2 and x = 3.", "f(2) = −1 < 0 and f(3) = 16 > 0. f is continuous and there is a change of sign, so there is a root between 2 and 3.", 2, "Numerical methods"],
+    ["Apply one iteration of the Newton–Raphson method to f(x) = x³ − 2x − 5, starting from x₀ = 2.", "f′(x) = 3x² − 2, f(2) = −1, f′(2) = 10. x₁ = 2 − (−1)/10 = 2.1.", 3, "Numerical methods"],
+    ["Use the trapezium rule with 4 strips to estimate ∫ x² dx from 0 to 2, and say whether it is an over- or under-estimate.", "h = 0.5; y = 0, 0.25, 1, 2.25, 4. Estimate = 0.5/2 × [0 + 4 + 2(0.25 + 1 + 2.25)] = 0.25 × 11 = 2.75. Overestimate, as the curve is convex (exact value 8/3).", 4, "Numerical methods"],
+    ["Give one reason why the iteration xₙ₊₁ = g(xₙ) might fail to find a root.", "If |g′(x)| > 1 near the root, the iteration diverges (the cobweb or staircase moves away from the root).", 1, "Numerical methods"],
+    ["a = 3i − 4j. Find a unit vector in the direction of a.", "|a| = 5, so the unit vector is (3i − 4j)/5 = 0.6i − 0.8j.", 2, "Vectors"],
+    ["A is (1, 2, 3) and B is (4, 6, 3). Find the vector AB and the distance AB.", "AB = 3i + 4j + 0k. |AB| = √(9 + 16) = 5.", 2, "Vectors"],
+    ["Find the angle between the vector 3i + 4j and the positive x-axis.", "tan θ = 4/3, θ = 53.1°.", 2, "Vectors"],
+    ["P, Q and R have position vectors i + j, 3i + 4j and 7i + 10j. Show that they are collinear.", "PQ = 2i + 3j and QR = 4i + 6j = 2PQ. So PQ and QR are parallel and share the point Q, so P, Q and R are collinear.", 3, "Vectors"],
+    ["Define population, sample and sampling frame.", "Population: the whole set of items of interest. Sample: a selection of items from the population. Sampling frame: a list of the sampling units (members of the population) that can be sampled.", 3, "Statistical sampling"],
+    ["Describe how to take a simple random sample of 30 students from a school of 600.", "Number the students 1 to 600 (sampling frame); use a random number generator to pick 30 different numbers, ignoring repeats; select those students.", 2, "Statistical sampling"],
+    ["Give one advantage and one disadvantage of opportunity sampling.", "Advantage: quick, easy and cheap. Disadvantage: unlikely to be representative, so may be biased.", 2, "Statistical sampling"],
+    ["Explain the difference between stratified sampling and quota sampling.", "Stratified: the population is split into groups (strata) and a random sample is taken from each, in proportion to its size. Quota: the interviewer chooses people (not randomly) until a quota for each group is filled.", 2, "Statistical sampling"],
+    ["A school has 300 Year 12 and 200 Year 13 students. How many of each should be in a stratified sample of 40?", "Year 12: 300/500 × 40 = 24. Year 13: 200/500 × 40 = 16.", 2, "Statistical sampling"],
+    ["For the data 3, 5, 7, 8, 12, 15, 40, find the median and interquartile range, and decide whether 40 is an outlier using the 1.5 × IQR rule.", "Median = 8. Q₁ = 5, Q₃ = 15, IQR = 10. Upper limit = 15 + 1.5 × 10 = 30. 40 > 30, so 40 is an outlier.", 4, "Data presentation and interpretation"],
+    ["In a histogram, what does the area of each bar represent? A class from 10 to 20 has frequency 30. Find its frequency density.", "Area is proportional to frequency. Frequency density = 30 ÷ 10 = 3.", 2, "Data presentation and interpretation"],
+    ["n = 10, Σx = 120 and Σx² = 1600. Find the mean and standard deviation.", "Mean = 12. Variance = 1600/10 − 12² = 16. Standard deviation = 4.", 3, "Data presentation and interpretation"],
+    ["What does a product moment correlation coefficient of −0.92 tell you, and does it show causation?", "A strong negative linear correlation between the two variables. It doesn't show that one causes the other.", 2, "Data presentation and interpretation"],
+    ["Why should you be careful about extrapolating with a regression line?", "The relationship may not hold outside the range of the data, so predictions there are unreliable.", 1, "Data presentation and interpretation"],
+    ["A and B are mutually exclusive, with P(A) = 0.3 and P(B) = 0.45. Find P(A ∪ B).", "P(A ∪ B) = 0.3 + 0.45 = 0.75.", 1, "Probability"],
+    ["Two fair dice are rolled. Find the probability that the total is 7.", "6 outcomes out of 36: 1/6.", 2, "Probability"],
+    ["A bag has 5 red and 3 blue counters. Two are taken without replacement. Find P(both red).", "5/8 × 4/7 = 20/56 = 5/14.", 2, "Probability"],
+    ["P(A) = 0.5, P(B) = 0.4 and P(A ∪ B) = 0.7. Find P(A ∩ B) and P(A′ ∩ B).", "P(A ∩ B) = 0.5 + 0.4 − 0.7 = 0.2. P(A′ ∩ B) = 0.4 − 0.2 = 0.2.", 3, "Probability"],
+    ["State the conditions for a binomial distribution to be a suitable model.", "A fixed number of trials; each trial has two outcomes (success or failure); trials are independent; the probability of success is constant.", 2, "Statistical distributions"],
+    ["X ~ B(20, 0.4). Find P(X ≤ 5).", "0.1256 (calculator, cumulative binomial).", 2, "Statistical distributions"],
+    ["X is normally distributed. Roughly what percentage of values lie within 1 and within 2 standard deviations of the mean?", "About 68% within 1 standard deviation and about 95% within 2.", 2, "Statistical distributions"],
+    ["X ~ N(30, σ²) and P(X < 35) = 0.8413. Find σ.", "P(Z < z) = 0.8413 gives z = 1. (35 − 30)/σ = 1, so σ = 5.", 3, "Statistical distributions"],
+    ["When can B(n, p) be approximated by a normal distribution, and what are the parameters?", "When n is large and p is close to 0.5. Use N(np, np(1 − p)), with a continuity correction.", 3, "Statistical distributions"],
+    ["Define the significance level and the critical region of a hypothesis test.", "Significance level: the probability of rejecting H₀ when it is true (the threshold for rejecting). Critical region: the set of values of the test statistic that lead to rejecting H₀.", 2, "Hypothesis testing"],
+    ["A coin is flipped 20 times and lands heads 15 times. Test at the 5% level whether it is biased towards heads.", "H₀: p = 0.5, H₁: p > 0.5. X ~ B(20, 0.5). P(X ≥ 15) = 0.0207 < 0.05, so reject H₀. There is evidence the coin is biased towards heads.", 5, "Hypothesis testing"],
+    ["X ~ B(10, 0.5). Find the critical region for H₁: p < 0.5 at the 5% level.", "P(X ≤ 1) = 0.0107 < 0.05 but P(X ≤ 2) = 0.0547 > 0.05. Critical region: X ≤ 1.", 3, "Hypothesis testing"],
+    ["How do you test whether a sample correlation coefficient shows correlation in the population?", "H₀: ρ = 0; H₁: ρ ≠ 0 (or ρ > 0 / ρ < 0). Compare r with the critical value for the sample size and significance level. If r is beyond it, reject H₀.", 2, "Hypothesis testing"],
+    ["A sample of 25 is taken from N(μ, 4²) and gives x̄ = 51.2. Test H₀: μ = 50 against H₁: μ > 50 at the 5% level.", "Under H₀, X̄ ~ N(50, 4²/25). z = (51.2 − 50)/(4/5) = 1.5 < 1.645 (or P(X̄ ≥ 51.2) = 0.0668 > 0.05). Don't reject H₀: not enough evidence that μ > 50.", 4, "Hypothesis testing"],
+    ["State the SI units of force, velocity and acceleration.", "Force: newtons (N). Velocity: m s⁻¹. Acceleration: m s⁻².", 2, "Quantities and units in mechanics"],
+    ["Express 1 newton in base SI units.", "1 N = 1 kg m s⁻².", 1, "Quantities and units in mechanics"],
+    ["What is the difference between a scalar and a vector quantity? Give an example of each.", "A scalar has magnitude only (e.g. speed, distance, mass). A vector has magnitude and direction (e.g. velocity, displacement, force).", 2, "Quantities and units in mechanics"],
+    ["What does modelling an object as a particle assume?", "Its mass is concentrated at a single point, so its size and rotation can be ignored (often also no air resistance).", 1, "Quantities and units in mechanics"],
+    ["List the five suvat equations.", "v = u + at; s = ut + ½at²; s = vt − ½at²; v² = u² + 2as; s = ½(u + v)t.", 2, "Kinematics"],
+    ["On a velocity–time graph, what do the gradient and the area under the graph represent?", "Gradient: acceleration. Area: displacement.", 2, "Kinematics"],
+    ["A particle moves with v = 3t² − 4t m s⁻¹. Find its acceleration at t = 2 and its displacement between t = 0 and t = 2.", "a = dv/dt = 6t − 4 = 8 m s⁻². s = ∫ (3t² − 4t) dt from 0 to 2 = [t³ − 2t²] = 8 − 8 = 0 m.", 4, "Kinematics"],
+    ["A stone is dropped from rest from a height of 20 m. How long does it take to hit the ground? (g = 9.8 m s⁻²)", "s = ½gt² → 20 = 4.9t² → t = 2.02 s.", 2, "Kinematics"],
+    ["A projectile is launched from the ground at 20 m s⁻¹ at 30° above the horizontal. Find its time of flight. (g = 9.8 m s⁻²)", "Vertical component = 20 sin 30° = 10 m s⁻¹. 0 = 10t − 4.9t² → t = 10/4.9 = 2.04 s.", 3, "Kinematics"],
+    ["Particles of mass 3 kg and 2 kg are joined by a light inextensible string over a smooth pulley. Find their acceleration. (g = 9.8 m s⁻²)", "3g − T = 3a and T − 2g = 2a. Adding: g = 5a, so a = 1.96 m s⁻².", 3, "Forces and Newton's laws"],
+    ["A block rests on a rough plane inclined at 30° and is on the point of slipping. Find the coefficient of friction.", "Along the plane: F = mg sin 30°. Perpendicular: R = mg cos 30°. Limiting friction F = μR, so μ = tan 30° = 0.577.", 3, "Forces and Newton's laws"],
+    ["State Newton's three laws of motion.", "1: An object stays at rest or moves with constant velocity unless a resultant force acts. 2: F = ma. 3: When A exerts a force on B, B exerts an equal and opposite force on A.", 3, "Forces and Newton's laws"],
+    ["Find the resultant of the forces (3i + 4j) N and (2i − 7j) N, and its magnitude.", "5i − 3j N. Magnitude = √34 ≈ 5.83 N.", 2, "Forces and Newton's laws"],
+    ["A 2 kg parcel is in a lift accelerating upwards at 1.2 m s⁻². Find the reaction force on the parcel from the floor. (g = 9.8 m s⁻²)", "R − 2g = 2 × 1.2 → R = 19.6 + 2.4 = 22 N.", 2, "Forces and Newton's laws"],
+    ["Define the moment of a force about a point.", "Force × perpendicular distance from the point to the line of action of the force.", 1, "Moments"],
+    ["A uniform plank 6 m long with mass 20 kg rests on supports at A (one end) and at C, 4 m from A. Find the reaction at each support. (g = 9.8 m s⁻²)", "Weight acts at 3 m from A. Moments about A: 4R_C = 20g × 3 → R_C = 15g = 147 N. Resolving: R_A = 20g − 15g = 5g = 49 N.", 4, "Moments"],
+    ["A rod rests on two supports and is on the point of tilting about one of them. What can you say about the other support?", "The reaction at the other support is zero.", 1, "Moments"],
+    ["A uniform beam 3 m long with weight 60 N is hinged at a wall and held horizontally by a vertical rope at its free end. Find the tension in the rope.", "Moments about the hinge: T × 3 = 60 × 1.5 → T = 30 N.", 2, "Moments"]
   ]},
   physics: {name:"Physics", board:"AQA", qs:[
     ["What is the quark composition of a proton and of a neutron?","Proton: uud. Neutron: udd.",2,"Particles"],
@@ -821,6 +911,7 @@ const PHIL_TOPICS = [
 const PHIL_SUBS = {"3.1.1 What is knowledge?": ["Types of knowledge and definition", "The tripartite view (justified true belief)", "Gettier and responses (infallibilism, no false lemmas, reliabilism, virtue epistemology)"], "3.1.2 Perception as a source of knowledge": ["Direct realism and its issues", "Indirect realism (Locke, scepticism, Russell)", "Berkeley's idealism"], "3.1.3 Reason as a source of knowledge": ["Innatism (Plato, Leibniz)", "Empiricist responses (Locke, tabula rasa)", "Intuition and deduction (Descartes)", "Empiricist responses to Descartes (Hume's fork)"], "3.1.4 The limits of knowledge": ["Nature of philosophical scepticism", "Descartes' waves of doubt", "Responses to scepticism"], "3.2.1 Normative ethical theories": ["Utilitarianism", "Kantian deontological ethics", "Aristotelian virtue ethics"], "3.2.2 Applied ethics": ["Stealing", "Simulated killing", "Eating animals", "Telling lies"], "3.2.3 Meta-ethics": ["Cognitivism, non-cognitivism and origins", "Moral realism (naturalism, non-naturalism)", "Issues for moral realism (Hume, Ayer, Mackie)", "Moral anti-realism (error theory, emotivism, prescriptivism)", "Issues for moral anti-realism"], "3.3.1 The concept and nature of ‘God’": ["Key terms and approaches", "Omniscience", "Omnipotence", "Omnibenevolence (supreme goodness)", "God and time (eternal or everlasting)", "The paradox of the stone", "The Euthyphro dilemma", "Omniscience and human freedom"], "3.3.2 Arguments relating to the existence of God": ["Ontological arguments", "Issues with ontological arguments", "Teleological arguments", "Issues with teleological arguments", "Cosmological arguments", "Issues with cosmological arguments"], "3.3.3 The problem of evil": ["Moral and natural evil (Midgley)", "The logical problem of evil (Mackie)", "The evidential problem of evil (Rowe)", "Theodicies and defences", "The free will defence (Augustine, Mackie, Plantinga)", "Hick's soul-making theodicy"], "3.4.1 What do we mean by ‘mind’?": ["Phenomenal properties and qualia", "Intentionality"], "3.4.2 Dualist theories": ["Substance dualism", "Property dualism", "Other minds and Ryle's category mistake", "Issues for interactionist dualism", "Issues for epiphenomenalist dualism"], "3.4.3 Physicalist theories": ["Physicalism and supervenience", "Hard and soft behaviourism", "Arguments for behaviourism", "Issues for behaviourism"]};
 // Daily rotation: Paper 1 and Paper 2 get equal space; bigger subheadings come up more often.
 const PHIL_ROTA = ["3.1.1 What is knowledge?","3.3.2 Arguments relating to the existence of God","3.1.2 Perception as a source of knowledge","3.4.2 Dualist theories","3.1.3 Reason as a source of knowledge","3.4.3 Physicalist theories","3.1.4 The limits of knowledge","3.3.2 Arguments relating to the existence of God","3.2.1 Normative ethical theories","3.4.2 Dualist theories","3.2.2 Applied ethics","3.4.1 What do we mean by ‘mind’?","3.2.1 Normative ethical theories","3.4.3 Physicalist theories","3.2.3 Meta-ethics","3.3.1 The concept and nature of ‘God’","3.2.3 Meta-ethics","3.3.3 The problem of evil"];
+const MATHS_TOPICS = [["Proof", "Pure · Papers 1 and 2"], ["Algebra and functions", "Pure · Papers 1 and 2"], ["Coordinate geometry", "Pure · Papers 1 and 2"], ["Sequences and series", "Pure · Papers 1 and 2"], ["Trigonometry", "Pure · Papers 1 and 2"], ["Exponentials and logarithms", "Pure · Papers 1 and 2"], ["Differentiation", "Pure · Papers 1 and 2"], ["Integration", "Pure · Papers 1 and 2"], ["Numerical methods", "Pure · Papers 1 and 2"], ["Vectors", "Pure · Papers 1 and 2"], ["Statistical sampling", "Statistics · Paper 3"], ["Data presentation and interpretation", "Statistics · Paper 3"], ["Probability", "Statistics · Paper 3"], ["Statistical distributions", "Statistics · Paper 3"], ["Hypothesis testing", "Statistics · Paper 3"], ["Quantities and units in mechanics", "Mechanics · Paper 3"], ["Kinematics", "Mechanics · Paper 3"], ["Forces and Newton's laws", "Mechanics · Paper 3"], ["Moments", "Mechanics · Paper 3"]];
 const PAPER = {1:"Paper 1 · Epistemology and moral philosophy",2:"Paper 2 · God and mind"};
 
 function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
@@ -844,6 +935,9 @@ function migrate(){
     if(QT[id])e.t=QT[id];else if(OLD_PHIL[e.t])e.t=OLD_PHIL[e.t];
     // June 2024 Paper 1 mock: put each question on its spec subtopic
     const mi=/^claude:mock-p1-jun24:(\d+)$/.exec(id);if(mi){if(!e.st&&MOCK_P1_SUBS[mi[1]])e.st=MOCK_P1_SUBS[mi[1]];if(!e.q)e.q=MOCK_P1_Q[+mi[1]]}}}
+  // Maths topics are now Edexcel spec topics: re-tag saved marks by question.
+  const QM={};BANK.maths.qs.forEach((q,i)=>{QM[qid("maths",i)]=q[3]});
+  for(const d in state.marks){const m=state.marks[d];for(const id in m){const e=m[id];if(e&&typeof e==="object"&&e.sub==="maths"&&QM[id])e.t=QM[id]}}
   for(const d in state.marks){const m=state.marks[d];
     for(const id in m){const v=m[id];if(v&&typeof v==="object")continue;
       const [sub,idx]=id.split(":");const q=BANK[sub]&&/^\d+$/.test(idx)&&sub!=="philosophy"?BANK[sub].qs[+idx]:null;
@@ -959,6 +1053,7 @@ function topicStats(){const by={};
   const res={};for(const k in by){const last=by[k].slice(-6);const s=last.reduce((a,e)=>a+e.s,0),t=last.reduce((a,e)=>a+e.m,0);res[k]={r:s/t,n:by[k].length,s,t}}
   return res}
 function topicsOf(sub){if(sub==="philosophy")return PHIL_TOPICS.map(([t,p])=>({t,p})).sort((a,b)=>a.p-b.p);
+  if(sub==="maths")return MATHS_TOPICS.map(([t,p])=>({t,p}));
   const seen=[];for(const q of BANK[sub].qs)if(!seen.includes(q[3]))seen.push(q[3]);return seen.map(t=>({t}))}
 function doneList(sub,t,stp){const out=[];
   if(!window.QSUB){window.QSUB={};BANK.philosophy.qs.forEach((q,i)=>{if(q[4])QSUB[qid("philosophy",i)]=q[4]})}
@@ -979,7 +1074,7 @@ function renderProgress(){
   const st=topicStats(),rows=[],weak=[];let html="";
   for(const sub of ORDER){const tops=topicsOf(sub);let inner="",lastPaper=null;
     for(const {t,p} of tops){const x=st[sub+"|"+t];const b=x?band(x.r):"n";
-      if(p&&p!==lastPaper){if(lastPaper)inner+="</div>";inner+=`<h3>${esc(PAPER[p])}</h3><div class="rag">`;lastPaper=p}
+      if(p&&p!==lastPaper){if(lastPaper)inner+="</div>";inner+=`<h3>${esc(PAPER[p]||p)}</h3><div class="rag">`;lastPaper=p}
       else if(!p&&!inner)inner+=`<div class="rag">`;
       const pct=x?Math.round(100*x.r):0;
       const row=(name,x,cls)=>{const b=x?band(x.r):"n",pct=x?Math.round(100*x.r):0;
