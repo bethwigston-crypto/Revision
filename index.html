@@ -13,6 +13,7 @@ ol.mcq{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap
 .opt:hover:not([disabled]){border-color:#5b6b8c}.opt b{margin-right:6px}.opt[disabled]{cursor:default}
 .opt.right{background:#e3f4e8;border-color:#3d9a5f}.opt.wrong{background:#fbe6e3;border-color:#d0574a}
 .xlinks a{color:inherit}
+.tnote{display:block;font-size:.78rem;color:var(--warn-ink,#8a5a00);margin-top:3px;font-weight:400}
 </style>
 <title>Daily A-level Revision</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1242,11 +1243,11 @@ function doneList(sub,t,stp){const out=[];
   for(const d of Object.keys(state.marks).sort().reverse()){const m=state.marks[d];for(const id in m){const e=m[id];
     if(!e||e.sub!==sub||e.t!==t||!e.m)continue;if(stp&&(e.st||QSUB[id])!==stp)continue;
     const src=id.startsWith("claude:mock")?"Mock":id.startsWith("claude:")?"With Claude":e.tutor?"Tutor":"Daily paper";
-    out.push({d:d.slice(0,10),src,q:e.q||QTXT[id]||"",s:e.s,m:e.m})}}
+    out.push({d:d.slice(0,10),src,q:e.q||QTXT[id]||"",s:e.s,m:e.m,n:e.n||""})}}
   return out}
 function doneHTML(list){if(!list.length)return`<p class="done-none">Nothing done on this yet.</p>`;
   const dt=d=>{const x=new Date(d+"T12:00:00");return x.toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
-  return`<ul class="done">`+list.map(o=>`<li><span class="dq">${o.q?esc(o.q):"<i>Question not recorded</i>"}</span><span class="dm">${o.s}/${o.m} · ${esc(o.src)} · ${dt(o.d)}</span></li>`).join("")+`</ul>`}
+  return`<ul class="done">`+list.map(o=>`<li><span class="dq">${o.q?esc(o.q):"<i>Question not recorded</i>"}${o.n?`<span class="tnote">Next: ${esc(o.n)}</span>`:""}</span><span class="dm">${o.s}/${o.m} · ${esc(o.src)} · ${dt(o.d)}</span></li>`).join("")+`</ul>`}
 function weakSub(w,st){const subs=w.sub==="philosophy"&&PHIL_SUBS[w.t];if(!subs)return"";
   const xs=subs.map(n=>({n,x:st[w.sub+"|"+w.t+"|"+n]}));const tried=xs.filter(o=>o.x).sort((a,b)=>a.x.r-b.x.r);
   const lo=tried.find(o=>o.x.r<.7),un=xs.find(o=>!o.x);const pick=lo||un;
@@ -1311,7 +1312,7 @@ function trkOther(sub,t,L){const ids=new Set(BANK[sub].qs.map((_,i)=>qid(sub,i))
   return Object.values(L).filter(e=>e.sub===sub&&e.t===t&&!ids.has(e.id)).sort((a,b)=>a.d<b.d?1:-1).map(e=>({text:e.q||"(question not recorded)",m:e.m,e,src:e.id.startsWith("claude:mock")?"Mock":e.id.startsWith("claude:")?"With Claude":"Tutor"}))}
 function trkDone(sub,t,L){const bank=trkBankQs(sub,t,L).filter(o=>o.e).map(o=>Object.assign(o,{src:o.e.tutor?"Tutor":"Daily paper"}));
   return bank.concat(trkOther(sub,t,L)).sort((a,b)=>a.e.d<b.e.d?1:a.e.d>b.e.d?-1:0)}
-function trkQuestions(sub,t,L){const cell=o=>{const b=band(o.e.s/o.e.m);return `<td class="tq ${b}">${esc(o.text)}</td><td class="dt">${ukDate(o.e.d)}</td><td class="num">${o.e.s}/${o.e.m}</td>`};
+function trkQuestions(sub,t,L){const cell=o=>{const b=band(o.e.s/o.e.m);return `<td class="tq ${b}">${esc(o.text)}${o.e.n?`<div class="tnote">Next: ${esc(o.e.n)}</div>`:""}</td><td class="dt">${ukDate(o.e.d)}</td><td class="num">${o.e.s}/${o.e.m}</td>`};
   const done=trkDone(sub,t,L);
   if(!done.length)return `<p style="margin:0;padding:12px">You haven't marked any questions on this topic yet. They'll appear here, coloured by how you did, as soon as you do.</p>`;
   if(sub==="philosophy"){const T=[3,5,12,25],cols=T.map(m=>done.filter(o=>o.m===m)),rest=done.filter(o=>!T.includes(o.m));const n=Math.max(...cols.map(c=>c.length));
@@ -1455,11 +1456,11 @@ const PPIDX=(()=>{const L=[];for(const [t,p] of PHIL_TOPICS)for(const s of (PHIL
 function pp(){if(!state.pp)state.pp={done:{},plan:{}};state.pp.done=state.pp.done||{};state.pp.plan=state.pp.plan||{};return state.pp}
 function ppMarks(){const by={};if(!window.QSUB){window.QSUB={};BANK.philosophy.qs.forEach((q,i)=>{if(q[4])QSUB[qid("philosophy",i)]=q[4]})}
   for(const d of Object.keys(state.marks).sort()){const m=state.marks[d];for(const id in m){const e=m[id];if(!e||e.sub!=="philosophy"||!e.m)continue;const st=e.st||QSUB[id];if(!st)continue;
-    const k=e.t+"|"+st;(by[k]=by[k]||[]).push({d:d.slice(0,10),s:e.s,m:e.m})}}return by}
+    const k=e.t+"|"+st;(by[k]=by[k]||[]).push({d:d.slice(0,10),s:e.s,m:e.m,n:e.n||""})}}return by}
 function ppInfo(o,M){const ms=(M||ppMarks())[o.t+"|"+o.s]||[],ticks=pp().done[o.id]||[];
   const last=[ticks[ticks.length-1]||"",ms.length?ms[ms.length-1].d:""].sort().pop()||null;
   const l6=ms.slice(-6),r=l6.length?l6.reduce((a,e)=>a+e.s,0)/l6.reduce((a,e)=>a+e.m,0):null;
-  return {last,r,b:r==null?"n":band(r),n:ms.length,ticks:ticks.length}}
+  const nt=[...ms].reverse().find(e=>e.n);return {last,r,b:r==null?"n":band(r),n:ms.length,ticks:ticks.length,note:nt?nt.n:""}}
 function ppPick(y,dayN,M,avoid){const k=key(dayN);const groups=y===1?["3.1","3.2"]:["3.3","3.4"];
   // alternate between the two topics of each year (Epistemology/Moral, God/Mind)
   const g=groups[mod(dayN+(y===2?1:0),2)];
@@ -1490,7 +1491,7 @@ function renderPhilPlan(){if($("view-philplan").hidden)return;const u=pp(),k=key
   const fresh=L=>L.filter(o=>{const i=info(o);return i.last&&daysAgo(i.last)<=14}).length;
   const bl={g:"Green",a:"Amber",r:"Red",n:"Not tried"};
   const row=(o,big)=>{const i=info(o),td=(u.done[o.id]||[]).includes(k);
-    return `<label class="ul-l${td?" done":""}"><input type="checkbox" data-pp="${o.id}" ${td?"checked":""}><span><b>${esc(o.s)}</b><small>Year ${o.y} · ${esc(o.t)}${i.last?" · last revised "+ukDate(i.last):" · not revised yet"}</small></span><span class="pill ${i.b}" style="margin-left:auto;align-self:center">${bl[i.b]}</span></label>`};
+    return `<label class="ul-l${td?" done":""}"><input type="checkbox" data-pp="${o.id}" ${td?"checked":""}><span><b>${esc(o.s)}</b><small>Year ${o.y} · ${esc(o.t)}${i.last?" · last revised "+ukDate(i.last):" · not revised yet"}</small>${i.note?`<small class="tnote">Next: ${esc(i.note)}</small>`:""}</span><span class="pill ${i.b}" style="margin-left:auto;align-self:center">${bl[i.b]}</span></label>`};
   const tDone=todays.filter(o=>(u.done[o.id]||[]).includes(k)).length;
   let h=`<div class="ul-stats"><div class="stat"><b>${fresh(y1)}/${y1.length}</b><span>Year 1 subtopics revised in the last 2 weeks</span></div><div class="stat"><b>${fresh(y2)}/${y2.length}</b><span>Year 2 subtopics revised in the last 2 weeks</span></div><div class="stat"><b>${PPIDX.filter(o=>info(o).b==="r").length}</b><span>red subtopics</span></div></div>`;
   h+=`<div class="panel" style="gap:8px"><div class="trk-head"><h2 class="trk-h">Today's revision</h2><span class="daytype">${tDone} of ${todays.length} done</span></div><div class="ul-list">${todays.map(o=>row(o)).join("")}</div>`+
@@ -1560,7 +1561,7 @@ function importMarks(){const h=location.hash;if(!h.startsWith("#add="))return;le
   try{const p=JSON.parse(decodeURIComponent(h.slice(5)));const d=/^\d{4}-\d\d-\d\d$/.test(p.d)?p.d:key(TODAY),k=d+"~tutor";let n=0,skip=0;
     state.marks[k]=state.marks[k]||{};
     (p.r||[]).forEach((x,i)=>{const [sub,t,sc,m,stp]=x;if(!BANK[sub]||!topicsOf(sub).some(o=>o.t===t)||!(m>0)){skip++;return}
-      const e={s:Math.max(0,Math.min(m,+sc||0)),m:+m,t,sub,tutor:1};if(stp&&sub==="philosophy"&&(PHIL_SUBS[t]||[]).includes(stp))e.st=stp;if(typeof x[5]==="string")e.q=x[5].slice(0,300);
+      const e={s:Math.max(0,Math.min(m,+sc||0)),m:+m,t,sub,tutor:1};if(stp&&sub==="philosophy"&&(PHIL_SUBS[t]||[]).includes(stp))e.st=stp;if(typeof x[5]==="string")e.q=x[5].slice(0,300);if(typeof x[6]==="string"&&x[6])e.n=x[6].slice(0,400);
       state.marks[k]["claude:"+String(p.id||"x").slice(0,40)+":"+i]=e;n++});
     migrate();save();render();if(window.fillTopics)fillTopics();msg=`Saved ${n} mark${n===1?"":"s"}.`+(skip?` ${skip} couldn't be matched to a topic.`:"")+" Your ratings below are updated.";
   }catch(e){msg="That marks link didn't work. Ask Claude for a new one."}
