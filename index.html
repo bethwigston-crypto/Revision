@@ -14,6 +14,34 @@ ol.mcq{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap
 .opt.right{background:#e3f4e8;border-color:#3d9a5f}.opt.wrong{background:#fbe6e3;border-color:#d0574a}
 .xlinks a{color:inherit}
 .tnote{display:block;font-size:.78rem;color:var(--warn-ink,#8a5a00);margin-top:3px;font-weight:400}
+.td-hero{display:flex;align-items:center;justify-content:space-between;gap:16px;background:linear-gradient(135deg,var(--accent-soft),var(--good-soft));border-radius:18px;padding:20px 22px}
+.td-h{font-family:var(--f-display);font-size:1.5rem;margin:4px 0 0}
+.td-ring{--p:0;width:74px;height:74px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--good) calc(var(--p)*1%),var(--line) 0);transition:background .4s}
+.td-ring span{width:58px;height:58px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font-weight:700;font-size:.95rem}
+.td-sec h3{margin:0 0 8px;font-size:1rem}
+.td-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.td{position:relative;display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 14px;transition:background .3s,border-color .3s,opacity .3s}
+.td.done{background:var(--good-soft);border-color:transparent;opacity:.85}
+.td-box{flex:none;width:28px;height:28px;border-radius:9px;border:2px solid var(--muted);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0;transition:all .2s}
+.td-box svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s .1s}
+.td.done .td-box{background:var(--good);border-color:var(--good)}.td.done .td-box svg{stroke-dashoffset:0}
+.td.pop .td-box{animation:tdpop .35s ease}
+@keyframes tdpop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+.td-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.td-text{position:relative;width:fit-content;font-weight:600}
+.td-text::after{content:"";position:absolute;left:-2px;right:-2px;top:52%;height:2px;background:var(--ink);border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .35s ease .05s}
+.td.done .td-text{color:var(--muted)}.td.done .td-text::after{transform:scaleX(1);background:var(--muted)}
+.td.pop.done .td-text::after{animation:tdstrike .45s ease}
+@keyframes tdstrike{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.td-sub{font-size:.8rem;color:var(--muted)}.td-tag{display:inline-block;font-size:.72rem;font-weight:700;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:1px 8px;margin-right:4px}
+.td-go{font-size:.85rem;color:var(--accent);font-weight:600;text-decoration:none}
+.td-del{border:0;background:none;color:var(--muted);font-size:1.3rem;cursor:pointer;line-height:1;padding:2px 6px}
+.td-empty{color:var(--muted);font-size:.9rem;padding:6px 2px}
+.td-add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.td-add input#tdText{flex:1 1 220px;font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}
+.td-add select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink)}.td-daily{display:flex;align-items:center;gap:5px;font-size:.88rem}
+.td-burst{position:absolute;left:28px;top:50%;pointer-events:none}.td-burst i{position:absolute;width:7px;height:7px;border-radius:2px;opacity:0;animation:tdburst .7s ease-out forwards}
+@keyframes tdburst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(1) rotate(200deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.td *, .td{animation:none!important;transition:none!important}}
 </style>
 <title>Daily A-level Revision</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -208,6 +236,7 @@ ul.done .dm{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-num
   </div>
 
   <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-todo" aria-controls="view-todo" type="button">Checklist</button>
     <button class="tab" role="tab" id="tab-today" aria-controls="view-today" type="button">Today's paper</button>
     <button class="tab" role="tab" id="tab-progress" aria-controls="view-progress" type="button">Progress</button>
     <button class="tab" role="tab" id="tab-uplearn" aria-controls="view-uplearn" type="button">Uplearn</button>
@@ -216,6 +245,7 @@ ul.done .dm{font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-num
     <button class="tab" role="tab" id="tab-tutor" aria-controls="view-tutor" type="button">Tutor</button>
   </div>
 
+  <section id="view-todo" role="tabpanel" aria-labelledby="tab-todo" class="panel" style="gap:18px" hidden><div id="todoBody" class="panel" style="gap:18px"></div></section>
   <section id="view-today" role="tabpanel" aria-labelledby="tab-today" class="panel" style="gap:20px">
   <div class="panel">
     <span class="eyebrow">Your subjects</span>
@@ -1216,7 +1246,7 @@ function render(){
   $("allTime").textContent=Object.values(state.marks).reduce((a,o)=>a+Object.keys(o).length,0);
   let strip="";for(let n=TODAY-20;n<=TODAY;n++){const st=dayStatus(n);strip+=`<i class="${st==="none"?"":st}${n===TODAY?" today":""}" title="${key(n)}"></i>`}
   $("strip").innerHTML=strip;
-  renderMcq();renderProgress();if(!$("view-tracker").hidden)renderTracker();if(!$("view-uplearn").hidden)renderUplearn();if(!$("view-philplan").hidden)renderPhilPlan();
+  renderMcq();renderProgress();if(!$("view-tracker").hidden)renderTracker();if(!$("view-uplearn").hidden)renderUplearn();if(!$("view-philplan").hidden)renderPhilPlan();if(!$("view-todo").hidden)renderTodo();
   if(window.fillTopics)window.fillTopics();
 }
 $("qs").addEventListener("click",e=>{const b=e.target.closest("button[data-reveal]");if(!b)return;revealed.add(key(view)+b.dataset.reveal);render();
@@ -1518,6 +1548,49 @@ function renderPhilPlan(){if($("view-philplan").hidden)return;const u=pp(),k=key
   $("ppBody").innerHTML=h;document.querySelectorAll("#ppBody details").forEach(d=>{if(open.includes(d.querySelector("summary").textContent))d.open=true})}
 $("ppBody").addEventListener("change",e=>{const c=e.target.closest("[data-pp]");if(c)ppTick(c.dataset.pp,c.checked)});
 
+// ---- Checklist (first tab): key daily tasks (ticked automatically) + Beth's own tasks
+const TODO_CATS={gen:"General",maths:"Maths",physics:"Physics",philosophy:"Philosophy"};
+function todo(){if(!state.todo)state.todo={items:[],man:{}};state.todo.items=state.todo.items||[];state.todo.man=state.todo.man||{};return state.todo}
+function todoAuto(){const k=key(TODAY),m=state.marks[k]||{},out=[],has=s=>state.subjects.includes(s);
+  if(has("maths")||has("physics")){const plan=ulPlanToday(),d=plan.filter(id=>{const o=ULIDX.L.find(x=>x.id===id);return o&&ulDone(o)}).length;
+    if(plan.length)out.push({key:"ul",cat:"Uplearn",text:`Watch today's ${plan.length} Uplearn lessons`,sub:`${d} of ${plan.length} ticked`,done:d>=plan.length,href:"#uplearn"})}
+  if(has("philosophy")){const t=ppToday(),u=pp(),d=t.filter(o=>(u.done[o.id]||[]).includes(k)).length;
+    if(t.length)out.push({key:"pp",cat:"Philosophy",text:"Revise "+t.map(o=>o.s).join(" and "),sub:`${d} of ${t.length} ticked on the Philosophy plan`,done:d>=t.length,href:"#philplan"})}
+  const set=setFor(TODAY);for(const s of ORDER){if(!has(s))continue;const q=set.filter(x=>x.sub===s);if(!q.length)continue;const d=q.filter(x=>m[x.id]).length;
+    out.push({key:"paper-"+s,cat:BANK[s].name,text:`Do today's ${BANK[s].name} question${q.length>1?"s":""}`,sub:`${d} of ${q.length} marked`,done:d>=q.length,href:"#today"})}
+  if(has("physics")){const mq=mcqSetFor(TODAY);if(mq&&mq.length){const d=mq.filter(i=>m[mcqId(i)]).length;
+    out.push({key:"mcq",cat:"Physics",text:`Do ${mq.length} Physics one-markers`,sub:`${d} of ${mq.length} done`,done:d>=mq.length,href:"#today"})}}
+  const man=todo().man[k]||{};out.forEach(o=>{o.auto=o.done;if(man[o.key])o.done=true});return out}
+function todoMine(){const k=key(TODAY);return todo().items.filter(t=>t.daily||!t.doneOn||t.doneOn===k).map(t=>({...t,done:t.daily?!!(t.days||{})[k]:t.doneOn===k}))}
+let todoJust=null;
+function renderTodo(){if($("view-todo").hidden)return;const A=todoAuto(),M=todoMine(),all=[...A,...M],dn=all.filter(o=>o.done).length;
+  const pct=all.length?Math.round(100*dn/all.length):0;
+  const d=new Date(),hello=d.getHours()<12?"Morning":d.getHours()<18?"Afternoon":"Evening";
+  const row=(o,kind)=>{const id=kind==="a"?"a:"+o.key:"m:"+o.id;const just=todoJust===id;
+    return `<li class="td${o.done?" done":""}${just?" pop":""}"><button type="button" class="td-box" data-td="${id}" aria-pressed="${o.done}" aria-label="${o.done?"Untick":"Tick"} ${esc(o.text)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></button>
+      <div class="td-main"><span class="td-text">${esc(o.text)}</span><span class="td-sub"><span class="td-tag">${esc(o.cat)}</span>${o.sub?" "+esc(o.sub):""}${kind==="m"&&o.daily?" · every day":""}${kind==="a"&&o.auto?" · done automatically":""}</span></div>
+      ${kind==="a"?`<a class="td-go" href="${o.href}">Open</a>`:`<button type="button" class="td-del" data-del="${o.id}" aria-label="Delete ${esc(o.text)}">×</button>`}${just&&o.done?confetti():""}</li>`};
+  let h=`<div class="td-hero"><div><span class="eyebrow">${hello}, Beth</span><h2 class="td-h">${dn===all.length&&all.length?"All done today. Brilliant.":`${all.length-dn} thing${all.length-dn===1?"":"s"} left today`}</h2></div>
+    <div class="td-ring" style="--p:${pct}"><span>${pct}%</span></div></div>`;
+  h+=`<section class="td-sec"><h3>Key tasks</h3><ul class="td-list">${A.map(o=>row(o,"a")).join("")||`<li class="td-empty">Nothing set today.</li>`}</ul></section>`;
+  h+=`<section class="td-sec"><h3>Your tasks</h3><ul class="td-list">${M.map(o=>row(o,"m")).join("")||`<li class="td-empty">Add anything you need to do below: homework, reading, life admin.</li>`}</ul>
+    <form id="tdAdd" class="td-add"><input id="tdText" maxlength="140" placeholder="Add a task…" autocomplete="off"><select id="tdCat">${Object.entries(TODO_CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select>
+    <label class="td-daily"><input type="checkbox" id="tdDaily"> Every day</label><button class="btn primary" type="submit">Add</button></form></section>`;
+  $("todoBody").innerHTML=h;todoJust=null}
+function confetti(){const c=["#2448c9","#1f8a52","#f0b24a","#e2557a","#7b5cff"];let s="";for(let i=0;i<14;i++){const a=(i/14)*2*Math.PI,r=28+Math.random()*26;
+  s+=`<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r)}px;background:${c[i%c.length]};animation-delay:${Math.random()*60|0}ms"></i>`}return `<span class="td-burst" aria-hidden="true">${s}</span>`}
+$("todoBody").addEventListener("click",e=>{const b=e.target.closest("[data-td]");const del=e.target.closest("[data-del]");const k=key(TODAY),T=todo();
+  if(del){T.items=T.items.filter(t=>t.id!==del.dataset.del);T.del=(T.del||[]).concat(del.dataset.del).slice(-200);save();renderTodo();return}
+  if(!b)return;const id=b.dataset.td,on=b.getAttribute("aria-pressed")!=="true";
+  if(id.startsWith("a:")){const kk=id.slice(2),o=todoAuto().find(x=>x.key===kk);if(o&&o.auto&&!on){location.hash=o.href.slice(1);return}
+    T.man[k]=T.man[k]||{};if(on)T.man[k][kk]=1;else delete T.man[k][kk];for(const d in T.man)if(d<key(TODAY-14))delete T.man[d]}
+  else{const t=T.items.find(x=>x.id===id.slice(2));if(!t)return;if(t.daily){t.days=t.days||{};if(on)t.days[k]=1;else delete t.days[k];for(const d in t.days)if(d<key(TODAY-60))delete t.days[d]}else t.doneOn=on?k:null}
+  todoJust=on?id:null;save();renderTodo()});
+$("todoBody").addEventListener("submit",e=>{if(e.target.id!=="tdAdd")return;e.preventDefault();const txt=$("tdText").value.trim();if(!txt)return;
+  todo().items.push({id:"t"+Date.now().toString(36),text:txt,cat:TODO_CATS[$("tdCat").value]||"General",daily:$("tdDaily").checked,added:key(TODAY)});
+  // one-off tasks ticked on an earlier day are cleared away
+  todo().items=todo().items.filter(t=>t.daily||!t.doneOn||t.doneOn>=key(TODAY));save();renderTodo();$("tdText").focus()});
+
 // ---- Physics one-markers (multiple choice)
 function mcqN(){return state.mcqN||5}
 function mcqId(i){return "mcq:"+hash(PHYS_MCQ[i][0])}
@@ -1555,11 +1628,11 @@ function extraLinks(sub,topic){const L=[];const p=(PMT_LINKS[sub]||{})[topic];if
   return L.length?`<div class="uhint xlinks">More practice: ${L.join(" · ")}</div>`:""}
 
 // ---- Tabs
-function showTab(name){const tabs=["today","progress","uplearn","philplan","tracker","tutor"];if(!tabs.includes(name))name="today";
+function showTab(name){const tabs=["todo","today","progress","uplearn","philplan","tracker","tutor"];if(!tabs.includes(name))name="todo";
   for(const t of tabs){$("view-"+t).hidden=t!==name;$("tab-"+t).setAttribute("aria-selected",String(t===name))}
-  document.querySelector("h1").textContent=({today:"Today's revision paper",progress:"Your topic ratings",tracker:"Your revision tracker",uplearn:"Your Uplearn plan",philplan:"Your Philosophy plan",tutor:"Revise with the tutor"})[name];
-  document.body.classList.toggle("wide",name==="tracker");if(name==="tracker")renderTracker();if(name==="uplearn")renderUplearn();if(name==="philplan")renderPhilPlan()}
-for(const t of ["today","progress","uplearn","philplan","tracker","tutor"])$("tab-"+t).onclick=()=>{location.hash=t};
+  document.querySelector("h1").textContent=({todo:"Your checklist for today",today:"Today's revision paper",progress:"Your topic ratings",tracker:"Your revision tracker",uplearn:"Your Uplearn plan",philplan:"Your Philosophy plan",tutor:"Revise with the tutor"})[name];
+  document.body.classList.toggle("wide",name==="tracker");if(name==="tracker")renderTracker();if(name==="uplearn")renderUplearn();if(name==="philplan")renderPhilPlan();if(name==="todo")renderTodo()}
+for(const t of ["todo","today","progress","uplearn","philplan","tracker","tutor"])$("tab-"+t).onclick=()=>{location.hash=t};
 window.addEventListener("hashchange",()=>showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1));
 
@@ -1610,7 +1683,7 @@ const ai=Ai.getAI(app,{backend:new Ai.GoogleAIBackend()});
 const box=$("account"), who=$("who"), inBtn=$("signin"), outBtn=$("signout");
 box.hidden=false;
 let ref=null,timer=null,user=null;
-window.cloudSave=()=>{if(!ref)return;clearTimeout(timer);timer=setTimeout(()=>Fs.setDoc(ref,{subjects:state.subjects,marks:state.marks,ul:state.ul||null,qsets:state.qsets||{},mcqsets:state.mcqsets||{},pp:state.pp||null,updated:Date.now()}).catch(()=>{}),600)};
+window.cloudSave=()=>{if(!ref)return;clearTimeout(timer);timer=setTimeout(()=>Fs.setDoc(ref,{subjects:state.subjects,marks:state.marks,ul:state.ul||null,qsets:state.qsets||{},mcqsets:state.mcqsets||{},pp:state.pp||null,todo:state.todo||null,updated:Date.now()}).catch(()=>{}),600)};
 inBtn.onclick=()=>{const prov=new Au.GoogleAuthProvider();Au.signInWithPopup(auth,prov).catch(err=>{if(err&&err.code==="auth/popup-blocked")Au.signInWithRedirect(auth,prov);else who.textContent="Sign-in didn't finish. Please try again."})};
 outBtn.onclick=()=>Au.signOut(auth);
 Au.onAuthStateChanged(auth,async u=>{
@@ -1628,6 +1701,9 @@ Au.onAuthStateChanged(auth,async u=>{
       if(remote.ul){const L=ul(),R=remote.ul;L.done=Object.assign({},R.done||{},L.done);L.plan=Object.assign({},R.plan||{},L.plan);if(!store("rev.state.v2")||!store("rev.state.v2").ul)L.deadline=(R.dl2||R.deadline!=="2027-03-31")?(R.deadline||L.deadline):L.deadline}
       if(remote.qsets){state.qsets=Object.assign({},remote.qsets,state.qsets||{})}
       if(remote.pp){const L=pp(),R=remote.pp;for(const id in (R.done||{}))L.done[id]=[...new Set([...(R.done[id]||[]),...(L.done[id]||[])])].sort();L.plan=Object.assign({},R.plan||{},L.plan)}
+      if(remote.todo){const L=todo(),R=remote.todo;const del=new Set([...(L.del||[]),...(R.del||[])]);L.del=[...del].slice(-200);
+        const byId={};for(const t of (R.items||[]))byId[t.id]=t;for(const t of L.items)byId[t.id]=t;L.items=Object.values(byId).filter(t=>!del.has(t.id)).sort((x,y)=>x.id<y.id?-1:1);
+        L.man=Object.assign({},R.man||{},L.man)}
       if(remote.mcqsets){state.mcqsets=Object.assign({},remote.mcqsets,state.mcqsets||{});const k=key(TODAY),m=state.marks[k]||{},q=state.mcqsets[k];if(q&&!q.some(i=>m[mcqId(i)]))delete state.mcqsets[k]}
       {const k=key(TODAY),m=state.marks[k]||{},q=state.qsets&&state.qsets[k];if(q)for(const s of ["maths","physics"])if(q[s]&&!q[s].some(i=>m[qid(s,i)]))delete q[s]}
       migrate();
