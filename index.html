@@ -1320,7 +1320,9 @@ function render(){
       ${open?`<div class="ans"><span class="lbl">${label}</span>${esc(ans)}</div>
         <form class="score" data-id="${q.id}" data-max="${mk}"><label for="m-${q.id}">Your mark</label><input id="m-${q.id}" type="number" inputmode="numeric" min="0" max="${mk}" step="1" value="${e?e.s:""}" placeholder="–"> <span>/ ${mk}</span><button class="btn primary" type="submit">${e?"Update":"Save mark"}</button>${e?`<span class="saved">Saved</span>`:""}</form>`
       :`<div class="actions"><button type="button" class="btn primary" data-reveal="${q.id}">Show answer</button></div>`}
-    </div></li>`}).join("")+(view===TODAY?["maths","physics"].filter(s=>state.subjects.includes(s)&&!set.some(q=>q.sub===s)).map(s=>`<li class="locked">No ${BANK[s].name} questions yet: tick the Uplearn lessons you've done on the <a href="#uplearn">Uplearn tab</a> and questions on them will appear here.</li>`).join(""):"");
+    </div></li>`}).join("")+(view===TODAY?["maths","physics"].filter(s=>state.subjects.includes(s)&&!set.some(q=>q.sub===s)).map(s=>{const any=BANK[s].qs.some((q,i)=>{const o=ulLessonOfQ(s,i);return o&&ulDone(o)});
+      return any?`<li class="locked">You've had every ${BANK[s].name} question on the lessons you've ticked in the last few days. Tick more lessons on the <a href="#uplearn">Uplearn tab</a> to unlock new ones.</li>`:`<li class="locked">No ${BANK[s].name} questions yet: tick the Uplearn lessons you've done on the <a href="#uplearn">Uplearn tab</a> and questions on them will appear here.</li>`}).join("")
+      +["maths","physics"].filter(s=>state.subjects.includes(s)&&set.some(q=>q.sub===s)&&set.filter(q=>q.sub===s).length<PER_SUBJECT).map(s=>`<li class="locked">Only ${set.filter(q=>q.sub===s).length} new ${BANK[s].name} question${set.filter(q=>q.sub===s).length>1?"s":""} today, so you don't get repeats. Tick more lessons on the <a href="#uplearn">Uplearn tab</a> to unlock more.</li>`).join(""):"");
   const [s,t]=scoreOf(set,m),done=set.filter(q=>m[q.id]).length;
   $("paperScore").textContent=s+"/"+total+(done<set.length?" ("+done+" of "+set.length+" marked)":"");
   const [ts,tt]=scoreOf(setFor(TODAY),state.marks[key(TODAY)]||{});
@@ -1532,19 +1534,32 @@ function ulDue(sub){const st=topicStats(),{last,learnt}=ulTopicLast(sub),out=[];
     const ago=daysAgo(ref);if(!last[t]||ago>=GAP[b])out.push({t,ago,b,never:!last[t],over:ago-GAP[b]})}
   return out.sort((a,b)=>b.over-a.over)}
 // Pick today's questions for a lesson-gated subject and keep them fixed for the day
-function ulSetFor(sub,n){const k=key(n);state.qsets=state.qsets||{};const saved=state.qsets[k]&&state.qsets[k][sub];if(saved&&saved.length)return saved;
+// Questions shown on a day's paper in the last few days (so we don't repeat them straight away)
+function recentShown(sub,n,days){const out=new Set();for(let d=1;d<=days;d++){const q=state.qsets&&state.qsets[key(n-d)];if(q&&q[sub])q[sub].forEach(i=>out.add(i))}return out}
+function ulSetFor(sub,n){const k=key(n);state.qsets=state.qsets||{};
+  // one-off: re-pick today's set (made before repeats were avoided) if nothing on it has been marked yet
+  if(n===TODAY&&state.qfix!==k){state.qfix=k;const sv=state.qsets[k]||{},m=state.marks[k]||{};for(const s2 of ["maths","physics"])if(sv[s2]&&!sv[s2].some(i=>m[qid(s2,i)]))delete sv[s2]}
+  const saved=state.qsets[k]&&state.qsets[k][sub];if(saved&&saved.length)return saved;
   if(n!==TODAY)return null;
-  const qs=BANK[sub].qs,open=qs.map((q,i)=>i).filter(i=>{const o=ulLessonOfQ(sub,i);return o&&ulDone(o)});
+  const qs=BANK[sub].qs,lessonOK=i=>{const o=ulLessonOfQ(sub,i);return o&&ulDone(o)};
+  const plannedToday=new Set(ulPlanToday());
+  const open=qs.map((q,i)=>i).filter(lessonOK);
+  // lessons set for today count too (you're about to watch them), but only once ticked ones run out
+  const todayPool=qs.map((q,i)=>i).filter(i=>{const o=ulLessonOfQ(sub,i);return o&&!ulDone(o)&&plannedToday.has(o.id)});
+  const recent=recentShown(sub,n,3);
   const r=rng(k+sub),pickFrom=(arr)=>arr.length?arr[Math.floor(r()*arr.length)]:null,used=new Set(),out=[];
   const lastScore={};for(const d of Object.keys(state.marks).sort()){const m=state.marks[d];qs.forEach((q,i)=>{const e=m[qid(sub,i)];if(e)lastScore[i]={r:e.s/e.m,d:d.slice(0,10)}})}
-  const fresh=arr=>{const a=arr.filter(i=>!used.has(i)),nd=a.filter(i=>!lastScore[i]);if(nd.length)return nd;const old=a.filter(i=>daysAgo(lastScore[i].d)>=3);return old.length?old.sort((x,y)=>lastScore[x].r-lastScore[y].r).slice(0,4):a};
+  // never-done and not shown recently first; then low scores from 3+ days ago; never a question from the last 3 days' papers
+  const fresh=arr=>{const a=arr.filter(i=>!used.has(i)&&!recent.has(i)),nd=a.filter(i=>!lastScore[i]);if(nd.length)return nd;
+    const old=a.filter(i=>daysAgo(lastScore[i].d)>=3);return old.sort((x,y)=>lastScore[x].r-lastScore[y].r).slice(0,4)};
   const add=i=>{if(i!=null&&!used.has(i)&&out.length<PER_SUBJECT){used.add(i);out.push(i)}};
   // 1) something from a lesson ticked today
   add(pickFrom(fresh(open.filter(i=>ul().done[ulLessonOfQ(sub,i).id]===k))));
   // 2) topics that are due for practice
   for(const d of ulDue(sub))add(pickFrom(fresh(open.filter(i=>qs[i][3]===d.t))));
-  // 3) anything else unlocked
+  // 3) anything else unlocked, then today's planned lessons
   while(out.length<PER_SUBJECT){const f=fresh(open);if(!f.length)break;add(pickFrom(f))}
+  while(out.length<PER_SUBJECT){const f=fresh(todayPool);if(!f.length)break;add(pickFrom(f))}
   if(!out.length)return null;if(!state.qsets[k])state.qsets[k]={};state.qsets[k][sub]=out;
   for(const d in state.qsets)if(d<key(TODAY-60))delete state.qsets[d];
   save();return out}
@@ -1711,8 +1726,9 @@ function mcqSetFor(n){const k=key(n);state.mcqsets=state.mcqsets||{};if(state.mc
   const open=PHYS_MCQ.map((q,i)=>i).filter(i=>{const o=mcqLesson(i);return o&&ulDone(o)});
   if(!open.length)return null;
   const last={};for(const d of Object.keys(state.marks).sort()){const m=state.marks[d];for(const i of open){const e=m[mcqId(i)];if(e)last[i]={ok:e.s===1,d:d.slice(0,10)}}}
+  const rec=new Set();for(let d=1;d<=2;d++)((state.mcqsets||{})[key(n-d)]||[]).forEach(i=>rec.add(i));
   const r=rng(k+"mcq"),sh=a=>{a=a.slice();for(let j=a.length-1;j>0;j--){const x=Math.floor(r()*(j+1));[a[j],a[x]]=[a[x],a[j]]}return a};
-  const never=sh(open.filter(i=>!last[i])),wrong=sh(open.filter(i=>last[i]&&!last[i].ok&&daysAgo(last[i].d)>=1)),
+  const never=sh(open.filter(i=>!last[i]&&!rec.has(i))).concat(sh(open.filter(i=>!last[i]&&rec.has(i)))),wrong=sh(open.filter(i=>last[i]&&!last[i].ok&&daysAgo(last[i].d)>=1)),
     rest=open.filter(i=>last[i]&&last[i].ok).sort((a,b)=>last[a].d<last[b].d?-1:1);
   const out=[];for(const i of [...wrong.slice(0,Math.ceil(mcqN()/3)),...never,...wrong,...rest])if(!out.includes(i)&&out.length<mcqN())out.push(i);
   if(out.length<mcqN()&&open.length<mcqN()){} // fewer unlocked than the target: do what's there
